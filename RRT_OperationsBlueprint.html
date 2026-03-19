@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rainbow River Team — Operations Blueprint</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#1A2640; --teal:#0D7C66; --teal-lt:#E8F5F2; --teal-md:#1A9B80;
+  --rust:#C0472B; --rust-lt:#FBF0ED; --gold:#C89840; --gold-lt:#FBF6ED;
+  --info:#185FA5; --info-lt:#E6F1FB; --success:#3B6D11; --success-lt:#EAF3DE;
+  --sand:#F7F3EE; --cream:#FDFBF8; --white:#fff; --border:#E2E8F0;
+  --slate:#64748B; --muted:#94A3B8; --text:#1A2640;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--sand); color: var(--text); font-size: 15px; line-height: 1.6; }
+
+.app { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+
+.app-header { background: var(--navy); color: white; border-radius: 14px; padding: 2rem 2.5rem 1.5rem; margin-bottom: 1.5rem; }
+.app-header h1 { font-family: 'DM Serif Display', Georgia, serif; font-size: 1.9rem; margin-bottom: 4px; }
+.app-header p { color: rgba(255,255,255,0.55); font-size: 13.5px; }
+.header-meta { display: flex; gap: 2rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); }
+.meta-item { font-size: 12px; color: rgba(255,255,255,0.4); }
+.meta-item strong { display: block; color: rgba(255,255,255,0.75); font-size: 13.5px; margin-bottom: 2px; }
+
+.tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.tab { padding: 8px 18px; border-radius: 20px; border: 1px solid var(--border); background: var(--white); color: var(--slate); font-size: 13.5px; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+.tab.active { background: var(--navy); color: white; border-color: transparent; font-weight: 500; }
+.tab:hover:not(.active) { border-color: var(--navy); color: var(--navy); }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.track-row { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+.track { padding: 7px 18px; border-radius: 6px; border: 1px solid var(--border); background: var(--white); color: var(--slate); font-size: 13px; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+.track.active { background: var(--text); color: white; border-color: transparent; font-weight: 500; }
+.track.active.ai-track { background: var(--info); }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+
+.col-head { text-align: center; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 12px; border-radius: 6px; margin-bottom: 1rem; }
+.col-head.std { background: #F1F5F9; color: var(--slate); }
+.col-head.ai { background: var(--info-lt); color: var(--info); }
+.col-head.gap { background: var(--rust-lt); color: var(--rust); }
+.col-head.benefit { background: var(--success-lt); color: var(--success); }
+
+.phase-label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 8px 0 4px; margin-top: 6px; }
+
+.step { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 7px; cursor: pointer; transition: border-color 0.15s; }
+.step:hover { border-color: #94A3B8; }
+.step.open { border-color: var(--info); }
+.step.open.ai-step { border-color: var(--teal-md); }
+
+.step-hd { display: grid; grid-template-columns: 26px 1fr 20px; gap: 10px; align-items: start; }
+.step-num { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+.step-num.std { background: #F1F5F9; color: var(--slate); }
+.step-num.ai { background: var(--teal-lt); color: var(--teal); }
+.step-title { font-size: 13.5px; font-weight: 500; color: var(--text); line-height: 1.3; }
+.step-tool { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.step-arrow { font-size: 14px; color: var(--muted); line-height: 2; }
+
+.step-body { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.step-body.open { display: block; }
+
+.badge { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 20px; margin-bottom: 8px; }
+.badge.auto { background: var(--success-lt); color: var(--success); }
+.badge.ai { background: var(--teal-lt); color: var(--teal); }
+.badge.manual { background: #F1F5F9; color: var(--slate); }
+
+.note { font-size: 12.5px; color: var(--slate); line-height: 1.55; margin-bottom: 8px; }
+
+.checklist { display: flex; flex-direction: column; gap: 5px; }
+.ci { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--text); line-height: 1.4; }
+.cb { width: 15px; height: 15px; border-radius: 3px; border: 1.5px solid var(--border); flex-shrink: 0; margin-top: 1px; cursor: pointer; transition: all 0.1s; display: flex; align-items: center; justify-content: center; }
+.cb.done { background: var(--teal); border-color: var(--teal); color: white; font-size: 9px; }
+
+.arrow-down { text-align: center; color: var(--muted); font-size: 18px; padding: 1px 0; line-height: 1; }
+
+.gap-item { background: var(--white); border: 1px solid var(--border); border-left: 3px solid var(--rust); border-radius: 0 8px 8px 0; padding: 10px 12px; margin-bottom: 8px; }
+.gap-item.warn { border-left-color: var(--gold); }
+.gap-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.gap-desc { font-size: 12px; color: var(--slate); line-height: 1.5; }
+
+.benefit-item { background: var(--white); border: 1px solid var(--border); border-left: 3px solid var(--teal-md); border-radius: 0 8px 8px 0; padding: 10px 12px; margin-bottom: 8px; }
+.benefit-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.benefit-desc { font-size: 12px; color: var(--slate); line-height: 1.5; }
+
+.callout { background: var(--info-lt); border-left: 3px solid var(--info); border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 13px; color: var(--text); line-height: 1.6; margin-bottom: 1.25rem; }
+.callout strong { color: var(--info); }
+
+.canva-card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.canva-type { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.canva-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.canva-desc { font-size: 12.5px; color: var(--slate); line-height: 1.5; margin-bottom: 10px; }
+.el-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.el { font-size: 11px; background: var(--sand); color: var(--slate); padding: 2px 8px; border-radius: 4px; }
+
+.agent-card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.agent-role { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--info); margin-bottom: 4px; }
+.agent-name { font-size: 14.5px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.agent-tagline { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.agent-tasks { font-size: 12.5px; color: var(--slate); line-height: 1.7; padding-left: 16px; }
+
+.stack-tier { background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 1rem; overflow: hidden; }
+.tier-head { padding: 10px 16px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.tier-head.t1 { background: var(--teal-lt); color: var(--teal); }
+.tier-head.t2 { background: var(--info-lt); color: var(--info); }
+.tier-head.t3 { background: var(--gold-lt); color: #854F0B; }
+.tier-body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.tier-tool { padding: 12px 16px; border-right: 1px solid var(--border); border-top: 1px solid var(--border); }
+.tier-tool:last-child { border-right: none; }
+.tier-tool-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.tier-tool-desc { font-size: 12px; color: var(--slate); line-height: 1.5; }
+
+.legend { display: flex; gap: 16px; margin-bottom: 1rem; flex-wrap: wrap; }
+.leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--slate); }
+.leg-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+@media print { .app { padding: 0.5rem; } }
+</style>
+</head>
+<body>
+<div class="app">
+
+<div style="background: var(--cream); border-radius: 14px; padding: 1rem 2rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border);">
+  <div>
+    <div style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px;">Prepared by</div>
+    <div style="font-family: 'DM Serif Display', Georgia, serif; font-size: 1.2rem; color: var(--navy);">Brie Edwards</div>
+    <div style="font-size: 12.5px; color: var(--slate);">Marketing & AI Consultant · Ocala, FL</div>
+  </div>
+  <div style="text-align: right; font-size: 12.5px; color: var(--slate); line-height: 1.8;">
+    <span style="color: var(--navy); font-weight: 500;">Prepared for</span> Julie Beck · Rainbow River Team · March 2026
+  </div>
+</div>
+
+<div class="app-header">
+  <h1>Rainbow River Team — Operations Blueprint</h1>
+  <p>Step-by-step buyer &amp; seller funnels · Canva template guide · AI stack design · Current state + AI-enhanced tracks</p>
+  <div class="header-meta">
+    <div class="meta-item"><strong>Team Lead (Listings)</strong>Julie Beck</div>
+    <div class="meta-item"><strong>Buyer Agents</strong>5+ agents</div>
+    <div class="meta-item"><strong>Primary Platforms</strong>Brivity · KW Command · Facebook · Instagram · Google Business</div>
+    <div class="meta-item"><strong>AI Timeline</strong>Days 30–60 after foundations</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('seller')">Listing (Seller) Funnel</button>
+  <button class="tab" onclick="showTab('buyer')">Buyer Funnel</button>
+  <button class="tab" onclick="showTab('canva')">Canva Templates</button>
+  <button class="tab" onclick="showTab('aistack')">AI Stack & Agents</button>
+</div>
+
+<!-- ══ SELLER PANEL ══ -->
+<div id="panel-seller" class="panel active">
+  <div class="callout"><strong>Julie's domain.</strong> She handles all listings end-to-end. This funnel maps every step — from first seller inquiry to post-close referral. Toggle between Current State (what exists) and AI-Enhanced (what's possible with Claude).</div>
+  <div class="track-row">
+    <button class="track active" onclick="setTrack('seller','std',this)">Current State</button>
+    <button class="track ai-track" onclick="setTrack('seller','ai',this)">+ Claude / AI Enhanced</button>
+  </div>
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:#94A3B8"></div>Manual</div>
+    <div class="leg"><div class="leg-dot" style="background:#1A9B80"></div>Claude-assisted</div>
+    <div class="leg"><div class="leg-dot" style="background:#185FA5"></div>Auto-triggered</div>
+  </div>
+
+  <div id="seller-std" class="grid2">
+    <div>
+      <div class="col-head std">Current State — Listing Funnel</div>
+
+      <div class="phase-label">Lead Capture</div>
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">1</div><div><div class="step-title">Lead enters Brivity</div><div class="step-tool">Home value form · IDX registration · manual entry</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge manual">Manual</span>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Lead record created with source tag</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Phone + email captured</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Property address noted (if provided)</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">2</div><div><div class="step-title">Julie follows up</div><div class="step-tool">Phone call · KW Command log · manual</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge manual">Manual</span>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Call made and logged in Brivity</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Motivation and timeline established</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Appointment booked or follow-up scheduled</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Listing Appointment</div>
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">3</div><div><div class="step-title">Pre-listing research</div><div class="step-tool">CMA pulled · comps reviewed · presentation prepared</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge manual">Manual</span>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>CMA completed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Comparable solds reviewed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Pricing strategy prepared</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Listing presentation ready</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">4</div><div><div class="step-title">Listing appointment</div><div class="step-tool">In-person · review CMA · sign LSA</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>CMA presented and reviewed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>List price agreed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Listing agreement signed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Photo/video shoot scheduled</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Estimated net sheet provided</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Go Live</div>
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">5</div><div><div class="step-title">Photos + staging</div><div class="step-tool">Photographer hired · walkthrough done</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Professional photos scheduled</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Staging walkthrough completed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Photos delivered and approved</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">6</div><div><div class="step-title">MLS input + listing launch</div><div class="step-tool">MFRMLS · Brivity page · social posts · email</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>MLS listing created and live</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Brivity single-property page created</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Facebook post with photos published</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Instagram post published</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Email blast to database sent</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>For sale sign installed</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Under Contract → Close</div>
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">7</div><div><div class="step-title">Offer received + negotiation</div><div class="step-tool">Julie reviews, counters, advises seller</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>All offers documented in Brivity</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Net sheet updated for each offer</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Seller advised on best offer</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Counter or acceptance delivered</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">8</div><div><div class="step-title">Contract milestones</div><div class="step-tool">Inspection · appraisal · title · clear to close</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Earnest money confirmed received</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Inspection scheduled and completed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Inspection repairs negotiated</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Appraisal ordered and received</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Title work clear</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Closing date confirmed</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Post-Close</div>
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">9</div><div><div class="step-title">Closing + celebration</div><div class="step-tool">Sign docs · keys · thank you gift</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Closing attended</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Closing photo taken (with permission)</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Thank-you card / gift sent</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">10</div><div><div class="step-title">Post-close follow-up</div><div class="step-tool">Review request · just-sold post · referral ask</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Google review request sent (text + link)</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Just-sold post published (FB + IG)</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Contact tagged "past client" in Brivity</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Added to long-term nurture SmartPlan</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>30-day referral ask made</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-head gap">Gap Analysis — Current State</div>
+      <div class="gap-item"><div class="gap-title">No speed-to-lead response</div><div class="gap-desc">Seller leads sit until Julie manually sees them. Every hour of delay reduces conversion probability significantly.</div></div>
+      <div class="gap-item"><div class="gap-title">Listing copy written from scratch every time</div><div class="gap-desc">MLS descriptions, social captions, and email blasts are all drafted manually. High time cost, inconsistent quality.</div></div>
+      <div class="gap-item warn"><div class="gap-title">Post-close workflow is ad hoc</div><div class="gap-desc">Review requests, just-sold posts, and referral asks happen inconsistently. The reputation engine is not being fed.</div></div>
+      <div class="gap-item warn"><div class="gap-title">No social content calendar</div><div class="gap-desc">Posts happen reactively. No templates, no schedule, no consistent brand voice across platforms.</div></div>
+      <div class="gap-item warn"><div class="gap-title">Past client database going cold</div><div class="gap-desc">No market report, no check-in sequence, no systematic referral program for previous sellers.</div></div>
+      <div class="gap-item"><div class="gap-title">Offer analysis done manually</div><div class="gap-desc">When multiple offers come in, Julie compiles them by hand. No standardized comparison format for seller presentations.</div></div>
+    </div>
+  </div>
+
+  <div id="seller-ai" class="grid2" style="display:none;">
+    <div>
+      <div class="col-head ai">AI-Enhanced — Listing Funnel</div>
+
+      <div class="phase-label">Lead Capture</div>
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">1</div><div><div class="step-title">Lead enters Brivity + instant response fires</div><div class="step-tool">Auto-text within 60 sec · Claude drafts personalized follow-up</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge auto">Auto-triggered</span>
+          <div class="note">Brivity triggers an instant automated text. Simultaneously, Claude agent pulls any available property data and drafts a personalized follow-up message for Julie to review before sending.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Instant auto-text fired (Brivity sequence)</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Lead tagged with source in Brivity</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Claude draft follow-up message delivered to Julie</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">2</div><div><div class="step-title">Claude prepares pre-call brief</div><div class="step-tool">Property data · estimated value range · talking points</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge ai">Claude Agent</span>
+          <div class="note">Before Julie picks up the phone, Claude delivers a 3-bullet brief: what they know about the property, suggested price range, and 2–3 questions to ask. Julie calls prepared.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Pre-call brief delivered to Julie</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Call made and logged</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Appointment booked</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Listing Appointment</div>
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">3</div><div><div class="step-title">Claude builds pre-listing package</div><div class="step-tool">CMA narrative · presentation draft · comps summary</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge ai">Claude Agent</span>
+          <div class="note">Claude pulls from CloudCMA integration, drafts the pricing narrative, and pre-populates the listing presentation. Julie reviews, adjusts, and personalizes before the appointment.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>CMA auto-generated (Julie reviews)</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Listing presentation pre-populated</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Pricing narrative drafted</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">4</div><div><div class="step-title">Appointment + LSA signed</div><div class="step-tool">Julie runs appointment · onboarding checklist auto-sent</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>LSA signed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Photos scheduled</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Auto seller onboarding checklist sent via Brivity</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Status updated to "Listing — Pre-Active" in Brivity</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Go Live</div>
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">5</div><div><div class="step-title">Claude writes all listing content</div><div class="step-tool">MLS copy · FB + IG captions · email blast · Google Business post</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge ai">Claude Agent</span>
+          <div class="note">Once photos are approved, Claude generates a full content package in under 2 minutes: MLS description, Facebook caption, Instagram caption with hashtags, email blast subject + body, and a short reel script. Julie approves, publishes.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>MLS description drafted (Julie approves)</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Facebook + Instagram captions ready</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Email blast drafted + scheduled</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Canva listing graphic created from template</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Google Business post drafted</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">6</div><div><div class="step-title">Listing goes live — automated alerts</div><div class="step-tool">MLS live · Brivity buyer alerts fire · posts scheduled</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge auto">Auto-triggered</span>
+          <div class="note">Brivity auto-fires listing alerts to all matching buyers in database. Social posts scheduled via Meta Business Suite or Buffer. Google Business updated.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>MLS listing live</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Brivity buyer alerts sent</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Social posts published on schedule</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Under Contract → Close</div>
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">7</div><div><div class="step-title">Offer comparison table</div><div class="step-tool">Claude summarizes offers · net proceeds · risk flags</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge ai">Claude Agent</span>
+          <div class="note">Claude creates a side-by-side offer comparison: price, net proceeds, contingencies, financing type, closing timeline, and any risk flags. Julie adds her read and presents to seller.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Offer comparison table generated</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Net sheets updated</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Seller briefed and decision logged</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">8</div><div><div class="step-title">Milestone tracking + client updates</div><div class="step-tool">Brivity timeline · Claude drafts update messages</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge auto">Auto + Claude</span>
+          <div class="note">All contingency deadlines live in Brivity. Claude drafts a status update message to the seller at each milestone — inspection result, appraisal complete, clear to close. Julie reviews and sends.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>All deadlines in Brivity timeline</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Seller update at each milestone</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Clear-to-close confirmed</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Post-Close</div>
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">9</div><div><div class="step-title">Automated post-close sequence</div><div class="step-tool">Day 1: review · Day 3: just-sold post · Day 30: referral ask</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge auto">Auto-triggered</span>
+          <div class="note"><strong>Day 1:</strong> Auto-text with Google review link sent. <strong>Day 3:</strong> Just-sold social post (Claude caption + Canva template). <strong>Day 30:</strong> Check-in + referral ask (Claude drafts, Julie sends). <strong>Ongoing:</strong> Past-client SmartPlan activated in KW Command.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Google review text auto-sent at close</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Just-sold post published (FB + IG)</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Contact added to past-client SmartPlan</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>30-day referral ask sent</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-head benefit">What Claude Handles in This Funnel</div>
+      <div class="benefit-item"><div class="benefit-title">Pre-call lead brief</div><div class="benefit-desc">Property data, value estimate, and suggested talking points delivered to Julie before every seller call. She arrives prepared, not guessing.</div></div>
+      <div class="benefit-item"><div class="benefit-title">Complete listing content package</div><div class="benefit-desc">MLS description, two social captions, email blast, Google Business post — all generated from property details in under 2 minutes. Julie reviews and publishes.</div></div>
+      <div class="benefit-item"><div class="benefit-title">Offer comparison table</div><div class="benefit-desc">Side-by-side summary with net proceeds, contingencies, and risk flags. Standardizes the seller presentation every time.</div></div>
+      <div class="benefit-item"><div class="benefit-title">Transaction milestone messages</div><div class="benefit-desc">Client update drafts at every key milestone — inspection complete, appraisal in, clear to close. Julie personalizes and sends.</div></div>
+      <div class="benefit-item"><div class="benefit-title">Fully automated post-close sequence</div><div class="benefit-desc">Review request, just-sold post, past-client tag, and referral ask — all fire automatically. The reputation engine runs on its own.</div></div>
+      <div class="benefit-item"><div class="benefit-title">Monthly market report (database)</div><div class="benefit-desc">Claude writes and sends a monthly market update to all past seller clients — keeps Julie top-of-mind for referrals and repeat business.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BUYER PANEL ══ -->
+<div id="panel-buyer" class="panel">
+  <div class="callout"><strong>Buyer Agent team.</strong> This funnel is owned by the buyer agents. Every agent on the team should run the same process — consistently, every time. Toggle to see how Claude plugs in to remove repetitive work.</div>
+  <div class="track-row">
+    <button class="track active" onclick="setTrack('buyer','std',this)">Current State</button>
+    <button class="track ai-track" onclick="setTrack('buyer','ai',this)">+ Claude / AI Enhanced</button>
+  </div>
+
+  <div id="buyer-std" class="grid2">
+    <div>
+      <div class="col-head std">Current State — Buyer Funnel</div>
+
+      <div class="phase-label">Lead Assignment</div>
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">1</div><div><div class="step-title">Lead enters Brivity</div><div class="step-tool">IDX registration · contact form · referral · open house</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Lead source tagged in Brivity</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Assigned to available buyer agent</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Agent notified</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">2</div><div><div class="step-title">Agent initial contact</div><div class="step-tool">Call within 2–24 hrs · qualify · set next step</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Call attempted and logged in Brivity</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Pre-approval status confirmed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Budget, timeline, and location captured</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Consultation or showing booked</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Buyer Consultation</div>
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">3</div><div><div class="step-title">Buyer consultation</div><div class="step-tool">In-person or Zoom · process overview · sign BBA</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Buyer needs assessment completed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Buyer's broker agreement signed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Pre-approval letter received (or lender referred)</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Search criteria set in Brivity</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Listing alerts activated</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Property Search</div>
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">4</div><div><div class="step-title">Listing alerts + agent curation</div><div class="step-tool">Brivity auto-alerts · agent reviews buyer activity</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Brivity alerts active and confirmed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Agent reviews buyer portal activity weekly</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Agent sends curated shortlist weekly</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">5</div><div><div class="step-title">Showings</div><div class="step-tool">Agent schedules and accompanies · notes per showing</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Showings scheduled and confirmed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Buyer feedback captured after each showing</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Search criteria refined based on feedback</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Agent logged notes in Brivity</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Offer → Contract</div>
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">6</div><div><div class="step-title">Offer written + submitted</div><div class="step-tool">CMA run · terms reviewed · contract signed</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>CMA run on subject property</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Offer price and terms discussed with buyer</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Contract written and signed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Earnest money amount confirmed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Offer submitted to listing agent</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">7</div><div><div class="step-title">Under contract milestones</div><div class="step-tool">Inspection · financing · appraisal · title · walkthrough</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Earnest money delivered and confirmed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Home inspection ordered</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Inspection report reviewed with buyer</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Inspection response submitted</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Lender loan in process — updates tracked</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Appraisal ordered and received</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Title work clear</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Final walkthrough completed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Closing date confirmed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Closing disclosure reviewed with buyer</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Post-Close</div>
+      <div class="step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num std">8</div><div><div class="step-title">Closing + post-close follow-up</div><div class="step-tool">Keys · photo · review request · just-sold post</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Closing attended</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Closing photo taken (with permission)</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Thank-you card / gift sent</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Google review request sent</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Just-sold / just-purchased social post</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Contact tagged "past client" in Brivity</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Added to long-term nurture SmartPlan</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-head gap">Buyer Funnel Gaps</div>
+      <div class="gap-item"><div class="gap-title">No instant lead response</div><div class="gap-desc">New leads assigned to agents with no automated acknowledgment. Buyers expect a response within minutes, not hours.</div></div>
+      <div class="gap-item"><div class="gap-title">No standardized buyer consultation script</div><div class="gap-desc">Each agent runs the consultation differently. No shared talking points, no consistent BBA close rate.</div></div>
+      <div class="gap-item warn"><div class="gap-title">Showing feedback captured inconsistently</div><div class="gap-desc">Some agents log notes, others don't. Search criteria gets stale. Brivity activity data isn't being used to signal readiness.</div></div>
+      <div class="gap-item warn"><div class="gap-title">Offer prep is fully manual</div><div class="gap-desc">CMA, terms discussion, and contract writing all done from scratch. High error risk, inconsistent speed.</div></div>
+      <div class="gap-item"><div class="gap-title">Under-contract communications are ad hoc</div><div class="gap-desc">Buyer updates during the contract period vary by agent. Some buyers feel uninformed; anxiety rises.</div></div>
+      <div class="gap-item warn"><div class="gap-title">Post-close process is inconsistent</div><div class="gap-desc">Review requests and just-closed posts depend on whether the agent remembers to do it. Most don't — consistently.</div></div>
+    </div>
+  </div>
+
+  <div id="buyer-ai" class="grid2" style="display:none;">
+    <div>
+      <div class="col-head ai">AI-Enhanced — Buyer Funnel</div>
+
+      <div class="phase-label">Lead Assignment</div>
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">1</div><div><div class="step-title">Lead enters + auto-response fires</div><div class="step-tool">Instant text · Claude drafts agent intro message</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge auto">Auto-triggered</span>
+          <div class="note">Brivity fires an instant text to the buyer acknowledging their inquiry. Claude drafts a personalized intro message from the assigned agent — the agent reviews and sends within minutes.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Auto-text fired on lead entry</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Lead assigned with round-robin or manual rule</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Agent intro message drafted by Claude and sent</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">2</div><div><div class="step-title">Agent qualifies with AI brief</div><div class="step-tool">Claude surfaces Brivity activity data · call prep delivered</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge ai">Claude Agent</span>
+          <div class="note">Before the call, Claude tells the agent what properties the buyer has viewed, how many times, and what price range they're browsing. Agent calls informed.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Brivity activity summary delivered to agent</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Call made and logged</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Consultation booked</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Buyer Consultation</div>
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">3</div><div><div class="step-title">Consultation + BBA signed</div><div class="step-tool">Claude builds follow-up summary · lender referral auto-sent</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge ai">Claude Agent</span>
+          <div class="note">After the consultation, Claude drafts a summary email to the buyer: what they discussed, next steps, and their saved search link. If pre-approval is needed, a preferred lender referral text fires automatically.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>BBA signed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Search criteria entered in Brivity</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Consultation summary email sent (Claude drafted)</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Lender referral sent if needed (auto)</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Property Search</div>
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">4</div><div><div class="step-title">AI-assisted curation + readiness signals</div><div class="step-tool">Claude monitors activity · flags hot leads to agent</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge ai">Claude Agent</span>
+          <div class="note">Claude monitors Brivity activity data. When a buyer views the same listing multiple times or saves a property, Claude alerts the agent: "This buyer has viewed 123 Main St 4 times — good time to reach out."</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Brivity alerts active</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Claude readiness alerts set up</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Weekly curated shortlist sent to buyer</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">5</div><div><div class="step-title">Showings + feedback loop</div><div class="step-tool">Claude drafts showing recap · search refinement suggested</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge ai">Claude Agent</span>
+          <div class="note">After each showing round, Claude drafts a short recap to the buyer summarizing what they saw and asking for feedback. Responses get logged in Brivity and Claude suggests search criteria adjustments.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Showing recap sent to buyer (Claude drafted)</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Feedback captured and logged</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Search criteria refined</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Offer → Contract</div>
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">6</div><div><div class="step-title">Claude prepares offer summary</div><div class="step-tool">CMA analysis · offer strategy · contract filled</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge ai">Claude Agent</span>
+          <div class="note">Claude runs the CMA, drafts a 1-page offer strategy summary for the buyer, and pre-fills the contract fields the agent provides. Agent reviews contract, buyer signs, submitted.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>CMA generated</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Offer strategy summary sent to buyer</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Contract written and signed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Offer submitted</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">7</div><div><div class="step-title">Milestone tracking + proactive buyer updates</div><div class="step-tool">Brivity timeline · Claude writes update messages</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge auto">Auto + Claude</span>
+          <div class="note">All deadlines tracked in Brivity. Claude drafts a buyer update at every milestone: inspection scheduled, results in, clear to close. Buyers feel informed — anxiety drops.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>All milestones in Brivity timeline</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Buyer update at each milestone</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Clear-to-close confirmed</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Closing disclosure walkthrough done</div>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-down">↓</div>
+
+      <div class="phase-label">Post-Close</div>
+      <div class="step ai-step" onclick="tog(this)">
+        <div class="step-hd"><div class="step-num ai">8</div><div><div class="step-title">Automated post-close sequence</div><div class="step-tool">Review · just-closed post · past-client SmartPlan</div></div><div class="step-arrow">+</div></div>
+        <div class="step-body">
+          <span class="badge auto">Auto-triggered</span>
+          <div class="note">Same as listing side: Day 1 auto review text, Day 3 Claude writes just-purchased social post from closing photo, Day 30 referral ask. Past-client SmartPlan activates in KW Command.</div>
+          <div class="checklist">
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Google review auto-text sent</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Just-purchased post published (FB + IG)</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>Tagged past client in Brivity</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>SmartPlan activated</div>
+            <div class="ci"><div class="cb" onclick="chk(event,this)"></div>30-day referral ask sent</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-head benefit">Claude's Role in the Buyer Funnel</div>
+      <div class="benefit-item"><div class="benefit-title">Instant lead response + agent intro</div><div class="benefit-desc">Auto-text fires on entry. Claude drafts a personalized intro message from the assigned agent — sent within minutes, every time.</div></div>
+      <div class="benefit-item"><div class="benefit-title">Brivity activity brief before calls</div><div class="benefit-desc">Agent knows what properties the buyer viewed, how many times, and at what price range — before picking up the phone.</div></div>
+      <div class="benefit-item"><div class="benefit-title">Readiness signal alerts</div><div class="benefit-desc">Claude monitors Brivity behavior and flags when a buyer is showing hot signals (multiple views, saved listings) — perfect timing for an agent touchpoint.</div></div>
+      <div class="benefit-item"><div class="benefit-title">Showing recaps and feedback loops</div><div class="benefit-desc">Post-showing summaries drafted and sent to buyers, with structured feedback that gets logged and used to refine searches.</div></div>
+      <div class="benefit-item"><div class="benefit-title">Offer strategy summary</div><div class="benefit-desc">1-page offer brief for buyers explaining the CMA, recommended price, and strategy. Every buyer understands what they're doing and why.</div></div>
+      <div class="benefit-item"><div class="benefit-title">Consistent team performance</div><div class="benefit-desc">Claude acts as a system backbone — every buyer agent on the team delivers the same touchpoints, the same communication quality, regardless of experience level.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CANVA PANEL ══ -->
+<div id="panel-canva" class="panel">
+  <div class="callout"><strong>Canva template strategy.</strong> These are the 9 core templates to build in Canva. Once made, the team uses them over and over — just swap the photos and text. Use KW Command's Canva integration (available Q3 2025) to build KW-branded versions directly inside Command.</div>
+
+  <div class="grid3" style="margin-bottom: 1rem;">
+    <div class="canva-card">
+      <div class="canva-type">Listing</div>
+      <div class="canva-name">New Listing Announcement</div>
+      <div class="canva-desc">Square (1080×1080) and Story (1080×1920) formats. Bold property photo with price, beds/baths, city, and team logo. Used for Facebook and Instagram at launch.</div>
+      <div class="el-row"><span class="el">Hero photo slot</span><span class="el">Price overlay</span><span class="el">Beds/baths/sqft</span><span class="el">RRT logo</span><span class="el">Agent name</span></div>
+    </div>
+    <div class="canva-card">
+      <div class="canva-type">Listing</div>
+      <div class="canva-name">Just Sold / Just Closed</div>
+      <div class="canva-desc">Same layout as New Listing but with "SOLD" stamp overlay in teal. Celebrates the win and builds social proof. Publish within 48 hours of close.</div>
+      <div class="el-row"><span class="el">SOLD stamp</span><span class="el">Closing photo</span><span class="el">Sale price (optional)</span><span class="el">Days on market</span></div>
+    </div>
+    <div class="canva-card">
+      <div class="canva-type">Listing</div>
+      <div class="canva-name">Open House Announcement</div>
+      <div class="canva-desc">Day, date, time, and address prominent. Property photo background. Designed for Facebook event header and Instagram post/story.</div>
+      <div class="el-row"><span class="el">Date + time</span><span class="el">Address</span><span class="el">Property photo</span><span class="el">RSVP CTA</span></div>
+    </div>
+    <div class="canva-card">
+      <div class="canva-type">Market Content</div>
+      <div class="canva-name">Monthly Market Snapshot</div>
+      <div class="canva-desc">Clean data graphic: homes sold, average price, days on market, active listings for the local area. Posted monthly to FB, IG, and Google Business. Positions Julie as the market expert.</div>
+      <div class="el-row"><span class="el">4 stat blocks</span><span class="el">Month/year label</span><span class="el">Area name</span><span class="el">RRT branding</span></div>
+    </div>
+    <div class="canva-card">
+      <div class="canva-type">Social Proof</div>
+      <div class="canva-name">Client Review / Testimonial</div>
+      <div class="canva-desc">Pull quote from a Google or Yelp review on a teal or navy background. Client first name + city. No photo needed. Builds trust with browsers.</div>
+      <div class="el-row"><span class="el">Pull quote</span><span class="el">Client name</span><span class="el">Star rating</span><span class="el">Source badge</span></div>
+    </div>
+    <div class="canva-card">
+      <div class="canva-type">Social Proof</div>
+      <div class="canva-name">Team Achievement Post</div>
+      <div class="canva-desc">Milestone announcements: "100 families helped," "Top KW team in Marion County," annual production numbers. Builds authority without being salesy.</div>
+      <div class="el-row"><span class="el">Milestone number</span><span class="el">Achievement copy</span><span class="el">Team photo slot</span></div>
+    </div>
+    <div class="canva-card">
+      <div class="canva-type">Lifestyle / Local</div>
+      <div class="canva-name">Rainbow River Lifestyle</div>
+      <div class="canva-desc">Local photo (river, kayaking, nature, community) with a short caption about living in Dunnellon. No hard sell. Builds the brand and differentiates from generic real estate content.</div>
+      <div class="el-row"><span class="el">Local photo</span><span class="el">Short lifestyle copy</span><span class="el">Subtle RRT tag</span></div>
+    </div>
+    <div class="canva-card">
+      <div class="canva-type">Educational</div>
+      <div class="canva-name">Buyer / Seller Tip Card</div>
+      <div class="canva-desc">Single-tip educational post: "3 things to do before listing your home" or "Why pre-approval matters." Drives saves and shares on Instagram. Repurposes as email content.</div>
+      <div class="el-row"><span class="el">Tip headline</span><span class="el">3-bullet list</span><span class="el">CTA</span><span class="el">RRT logo</span></div>
+    </div>
+    <div class="canva-card">
+      <div class="canva-type">Event / Community</div>
+      <div class="canva-name">Local Event / Community Spotlight</div>
+      <div class="canva-desc">Highlighting local events (Dunnellon festivals, river cleanups, community news). Shows the team is invested in the area — not just selling houses in it.</div>
+      <div class="el-row"><span class="el">Event name</span><span class="el">Date + location</span><span class="el">Local photo</span><span class="el">Community copy</span></div>
+    </div>
+  </div>
+
+  <div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px;">
+    <div style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Suggested Posting Cadence (3× per week)</div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:12px;">
+      <div style="padding:8px 6px;background:var(--teal-lt);border-radius:6px;text-align:center;"><strong style="display:block;color:var(--teal);font-size:10px;margin-bottom:2px;">MON</strong>Market or educational</div>
+      <div style="padding:8px 6px;border-radius:6px;text-align:center;color:var(--muted);">–</div>
+      <div style="padding:8px 6px;background:var(--info-lt);border-radius:6px;text-align:center;"><strong style="display:block;color:var(--info);font-size:10px;margin-bottom:2px;">WED</strong>Listing or sold</div>
+      <div style="padding:8px 6px;border-radius:6px;text-align:center;color:var(--muted);">–</div>
+      <div style="padding:8px 6px;background:var(--gold-lt);border-radius:6px;text-align:center;"><strong style="display:block;color:#854F0B;font-size:10px;margin-bottom:2px;">FRI</strong>Lifestyle or review</div>
+      <div style="padding:8px 6px;border-radius:6px;text-align:center;color:var(--muted);">–</div>
+      <div style="padding:8px 6px;border-radius:6px;text-align:center;color:var(--muted);">–</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ AI STACK PANEL ══ -->
+<div id="panel-aistack" class="panel">
+  <div class="callout"><strong>The AI stack.</strong> This is the full picture — what they have, what Claude adds, and how it all connects. Start with Phase 1 (activate existing tools). Introduce Claude in Phase 2 once SOPs are built. Phase 3 is full agent automation.</div>
+
+  <div class="stack-tier">
+    <div class="tier-head t1">Phase 1 — Activate What They Already Have (Week 1–4)</div>
+    <div class="tier-body">
+      <div class="tier-tool"><div class="tier-tool-name">KW Command SmartPlans</div><div class="tier-tool-desc">Activate 3 pre-built plans: Long-term database, Mid-term nurture (30–60 day leads), Active buyer. Included. Zero cost.</div></div>
+      <div class="tier-tool"><div class="tier-tool-name">Brivity Auto-Response</div><div class="tier-tool-desc">Configure instant text + email on lead entry. Speed-to-lead sequence. Already in Brivity.</div></div>
+      <div class="tier-tool"><div class="tier-tool-name">Canva + KW Command</div><div class="tier-tool-desc">KW Command Canva integration (Q3 2025). Build the 9 template library. Content calendar created.</div></div>
+    </div>
+  </div>
+
+  <div class="stack-tier">
+    <div class="tier-head t2">Phase 2 — Introduce Claude (Month 2–3)</div>
+    <div class="tier-body">
+      <div class="tier-tool"><div class="tier-tool-name">Custom Claude (claude.ai)</div><div class="tier-tool-desc">A Claude instance configured with RRT's voice, market knowledge, and SOPs. Used by Julie and agents for all drafting and research tasks.</div></div>
+      <div class="tier-tool"><div class="tier-tool-name">KWIQ (Built-in AI)</div><div class="tier-tool-desc">KW's AI assistant inside Command for listing descriptions, market summaries, and quick responses. Free with KW membership.</div></div>
+      <div class="tier-tool"><div class="tier-tool-name">CloudCMA + Claude</div><div class="tier-tool-desc">CloudCMA generates raw comp data. Claude turns it into a narrative pricing story for seller presentations.</div></div>
+    </div>
+  </div>
+
+  <div class="stack-tier">
+    <div class="tier-head t3">Phase 3 — Full Agent Automation (Month 4+)</div>
+    <div class="tier-body">
+      <div class="tier-tool"><div class="tier-tool-name">Listing Content Agent</div><div class="tier-tool-desc">Claude agent that takes property details + photos and outputs: MLS copy, 2 social captions, email blast, Google Business post. One prompt, full package.</div></div>
+      <div class="tier-tool"><div class="tier-tool-name">Transaction Update Agent</div><div class="tier-tool-desc">Monitors milestone dates in Brivity. Drafts seller/buyer update messages at each stage. Reduces the "client feels ignored" risk.</div></div>
+      <div class="tier-tool"><div class="tier-tool-name">Reputation Agent</div><div class="tier-tool-desc">Monitors Birdeye and Google reviews. Drafts responses to new reviews for team approval. Triggers post-close review request sequences.</div></div>
+    </div>
+  </div>
+
+  <div style="margin-top:1.25rem;">
+    <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:0.75rem;">The 5 Claude Agents to Build (in order)</div>
+    <div class="grid2">
+      <div class="agent-card">
+        <div class="agent-role">Agent 01 — Phase 2</div>
+        <div class="agent-name">Listing Content Agent</div>
+        <div class="agent-tagline">Input: property details + photos. Output: full content package.</div>
+        <ul class="agent-tasks">
+          <li>Writes MLS description in Julie's voice</li>
+          <li>Generates Facebook + Instagram captions with hashtags</li>
+          <li>Drafts email blast subject line and body</li>
+          <li>Writes Google Business post</li>
+          <li>Suggests Canva template to use</li>
+        </ul>
+      </div>
+      <div class="agent-card">
+        <div class="agent-role">Agent 02 — Phase 2</div>
+        <div class="agent-name">Pre-Call Research Agent</div>
+        <div class="agent-tagline">Prepares agents before every seller or buyer call.</div>
+        <ul class="agent-tasks">
+          <li>Pulls public property data for seller leads</li>
+          <li>Summarizes Brivity activity for buyer leads</li>
+          <li>Estimates price range and market position</li>
+          <li>Suggests 2–3 qualifying questions</li>
+          <li>Delivers brief in under 60 seconds</li>
+        </ul>
+      </div>
+      <div class="agent-card">
+        <div class="agent-role">Agent 03 — Phase 2</div>
+        <div class="agent-name">Transaction Communication Agent</div>
+        <div class="agent-tagline">Keeps clients informed at every milestone, automatically.</div>
+        <ul class="agent-tasks">
+          <li>Drafts update messages at each contract stage</li>
+          <li>Formats inspection response summaries for clients</li>
+          <li>Writes clear-to-close congratulation message</li>
+          <li>Drafts closing day prep instructions</li>
+          <li>Creates post-close thank-you message</li>
+        </ul>
+      </div>
+      <div class="agent-card">
+        <div class="agent-role">Agent 04 — Phase 3</div>
+        <div class="agent-name">Market Report Agent</div>
+        <div class="agent-tagline">Monthly database nurture — zero manual effort.</div>
+        <ul class="agent-tasks">
+          <li>Pulls local market stats (new, pending, sold)</li>
+          <li>Writes a short narrative market summary</li>
+          <li>Formats as email-ready HTML or plain text</li>
+          <li>Personalizes subject line by contact segment</li>
+          <li>Schedules via KW Command Campaigns</li>
+        </ul>
+      </div>
+      <div class="agent-card">
+        <div class="agent-role">Agent 05 — Phase 3</div>
+        <div class="agent-name">Reputation & Review Agent</div>
+        <div class="agent-tagline">Turns every close into a review opportunity.</div>
+        <ul class="agent-tasks">
+          <li>Triggers review request text at close</li>
+          <li>Monitors Google, Birdeye, Zillow for new reviews</li>
+          <li>Drafts response to each review for team approval</li>
+          <li>Reports weekly on review velocity</li>
+          <li>Flags negative reviews for immediate attention</li>
+        </ul>
+      </div>
+      <div class="agent-card" style="border:1px dashed var(--border);">
+        <div class="agent-role" style="color:var(--muted);">Future</div>
+        <div class="agent-name" style="color:var(--slate);">Showing Readiness Agent</div>
+        <div class="agent-tagline" style="color:var(--muted);">Monitors buyer behavior to signal perfect outreach moments.</div>
+        <ul class="agent-tasks">
+          <li>Watches Brivity portal activity per contact</li>
+          <li>Alerts agent when buyer views same listing 3+ times</li>
+          <li>Drafts "checking in" message for agent to send</li>
+          <li>Tracks time since last agent touchpoint</li>
+          <li>Nudges agent if lead has gone cold (14+ days)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+function setTrack(funnel, track, btn) {
+  const std = document.getElementById(funnel+'-std');
+  const ai = document.getElementById(funnel+'-ai');
+  if(std) std.style.display = track==='std' ? '' : 'none';
+  if(ai)  ai.style.display  = track==='ai'  ? '' : 'none';
+  btn.parentElement.querySelectorAll('.track').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function tog(el) {
+  el.classList.toggle('open');
+  el.classList.toggle('ai-step', el.classList.contains('open') && el.querySelector('.step-num.ai') !== null);
+  const body = el.querySelector('.step-body');
+  if(body) body.classList.toggle('open');
+  const arrow = el.querySelector('.step-arrow');
+  if(arrow) arrow.textContent = body.classList.contains('open') ? '−' : '+';
+}
+function chk(e, el) {
+  e.stopPropagation();
+  el.classList.toggle('done');
+  el.textContent = el.classList.contains('done') ? '✓' : '';
+}
+</script>
+
+<div style="max-width:1100px;margin:0 auto;padding:0 1.5rem 2.5rem;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);">
+  <span>Rainbow River Team · Operations Blueprint · March 2026</span>
+  <span>Prepared by <strong style="color:var(--slate);">Brie Edwards</strong> · Marketing &amp; AI Consultant · Confidential</span>
+</div>
+
+</body>
+</html>

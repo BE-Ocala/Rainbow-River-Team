@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rainbow River Team — Action Plan & Checklist</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#1A2640; --teal:#0D7C66; --teal-lt:#E8F5F2; --teal-md:#1A9B80;
+  --sand:#F7F3EE; --cream:#FDFBF8; --white:#fff;
+  --border:#E2E8F0; --slate:#64748B; --muted:#94A3B8; --text:#1A2640;
+  --rust:#C0472B; --rust-lt:#FBF0ED;
+  --gold:#A07820; --gold-lt:#FBF6ED;
+  --green:#3B6D11; --green-lt:#EAF3DE;
+  --info:#185FA5; --info-lt:#E6F1FB;
+  --purple:#4F3B8B; --purple-lt:#EEEDFE;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'DM Sans',sans-serif; background:var(--sand); color:var(--text); font-size:14px; line-height:1.6; }
+.app { max-width:980px; margin:0 auto; padding:1.5rem 1.5rem 3rem; }
+
+/* CONSULTANT BAR */
+.consultant-bar { background:var(--cream); border:1px solid var(--border); border-radius:12px; padding:1rem 2rem; margin-bottom:1rem; display:flex; align-items:center; justify-content:space-between; }
+.cb-name { font-family:'DM Serif Display',Georgia,serif; font-size:1.1rem; color:var(--navy); }
+.cb-role { font-size:12px; color:var(--slate); }
+.cb-eyebrow { font-size:10px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:3px; }
+.cb-right { text-align:right; font-size:12.5px; color:var(--slate); line-height:1.8; }
+.cb-right strong { color:var(--navy); }
+
+/* HEADER */
+.hdr { background:var(--navy); border-radius:14px; padding:2.25rem 2.75rem 2rem; margin-bottom:1.5rem; color:white; position:relative; overflow:hidden; }
+.hdr::before { content:''; position:absolute; top:-80px; right:-80px; width:260px; height:260px; border-radius:50%; background:var(--teal); opacity:0.1; }
+.hdr-eyebrow { font-size:10.5px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.5); margin-bottom:8px; }
+.hdr-title { font-family:'DM Serif Display',Georgia,serif; font-size:1.9rem; margin-bottom:6px; }
+.hdr-sub { font-size:13px; color:rgba(255,255,255,0.55); max-width:560px; line-height:1.65; }
+.hdr-progress { margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid rgba(255,255,255,0.1); }
+.progress-label { display:flex; justify-content:space-between; font-size:12px; color:rgba(255,255,255,0.5); margin-bottom:6px; }
+.progress-label strong { color:rgba(255,255,255,0.85); }
+.progress-bar { height:6px; background:rgba(255,255,255,0.1); border-radius:3px; overflow:hidden; }
+.progress-fill { height:100%; background:var(--teal-md); border-radius:3px; transition:width 0.4s ease; }
+
+/* TABS */
+.tabs { display:flex; gap:6px; margin-bottom:1.25rem; flex-wrap:wrap; }
+.tab { padding:7px 16px; border-radius:20px; border:1px solid var(--border); background:var(--white); color:var(--slate); font-size:13px; cursor:pointer; font-family:inherit; transition:all 0.15s; }
+.tab.active { background:var(--navy); color:white; border-color:transparent; font-weight:500; }
+.tab:hover:not(.active) { border-color:var(--navy); color:var(--navy); }
+.panel { display:none; }
+.panel.active { display:block; }
+
+/* LEGEND */
+.legend { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:1.25rem; padding:10px 16px; background:var(--white); border:1px solid var(--border); border-radius:10px; }
+.leg { display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--slate); }
+.leg-badge { font-size:10px; font-weight:600; padding:2px 9px; border-radius:20px; white-space:nowrap; }
+.lb-julie { background:#EEF4FB; color:var(--info); }
+.lb-brie { background:var(--purple-lt); color:var(--purple); }
+.lb-both { background:var(--teal-lt); color:var(--teal); }
+.lb-training { background:var(--gold-lt); color:var(--gold); }
+
+/* PHASE BLOCK */
+.phase-block { background:var(--white); border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-bottom:1.25rem; }
+.phase-head { padding:14px 20px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border); }
+.phase-badge { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; flex-shrink:0; }
+.ph1-badge { background:var(--rust-lt); color:var(--rust); }
+.ph2-badge { background:var(--gold-lt); color:var(--gold); }
+.ph3-badge { background:var(--teal-lt); color:var(--teal); }
+.ph4-badge { background:var(--purple-lt); color:var(--purple); }
+.phase-title { font-size:15px; font-weight:500; color:var(--text); }
+.phase-period { font-size:12px; color:var(--muted); }
+.phase-pct { margin-left:auto; font-size:12px; color:var(--muted); }
+.phase-items { padding:6px 0; }
+
+/* ACTION ITEM */
+.action-row { display:grid; grid-template-columns:26px 1fr auto; gap:10px; align-items:start; padding:10px 20px; border-bottom:0.5px solid var(--border); transition:background 0.1s; }
+.action-row:last-child { border-bottom:none; }
+.action-row:hover { background:var(--sand); }
+.action-row.done-row { opacity:0.5; }
+
+.cb { width:18px; height:18px; border-radius:4px; border:1.5px solid var(--border2, #CBD5E1); flex-shrink:0; margin-top:1px; cursor:pointer; transition:all 0.15s; display:flex; align-items:center; justify-content:center; font-size:10px; color:white; }
+.cb:hover:not(.checked) { border-color:var(--teal); }
+.cb.checked { background:var(--teal); border-color:var(--teal); }
+
+.action-content { }
+.action-title { font-size:13.5px; font-weight:500; color:var(--text); line-height:1.3; margin-bottom:2px; }
+.action-title.done-text { text-decoration:line-through; color:var(--muted); font-weight:400; }
+.action-note { font-size:12px; color:var(--muted); line-height:1.5; }
+
+.owner-badge { font-size:10px; font-weight:600; padding:2px 9px; border-radius:20px; white-space:nowrap; flex-shrink:0; margin-top:2px; }
+.ob-julie { background:#EEF4FB; color:var(--info); }
+.ob-brie { background:var(--purple-lt); color:var(--purple); }
+.ob-both { background:var(--teal-lt); color:var(--teal); }
+.ob-training { background:var(--gold-lt); color:var(--gold); }
+
+/* SECTION DIVIDER inside phase */
+.section-div { padding:8px 20px 4px; font-size:10px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); background:var(--sand); border-bottom:0.5px solid var(--border); border-top:0.5px solid var(--border); }
+
+/* TRAINING CARDS */
+.training-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:1.25rem; }
+.training-card { background:var(--white); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.training-head { padding:12px 16px; border-bottom:1px solid var(--border); }
+.training-num { font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-bottom:3px; }
+.training-title { font-size:14px; font-weight:500; color:var(--text); margin-bottom:2px; }
+.training-who { font-size:12px; color:var(--slate); }
+.training-body { padding:12px 16px; }
+.training-item { display:flex; gap:8px; align-items:flex-start; font-size:12.5px; color:var(--text); padding:5px 0; border-bottom:0.5px solid var(--border); line-height:1.45; }
+.training-item:last-child { border-bottom:none; }
+.t-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; margin-top:6px; }
+.training-footer { padding:8px 16px 12px; font-size:11.5px; color:var(--muted); line-height:1.5; }
+
+/* CALLOUT */
+.callout { border-left:3px solid var(--teal); background:var(--teal-lt); border-radius:0 8px 8px 0; padding:12px 16px; font-size:13px; color:var(--text); line-height:1.65; margin-bottom:1.25rem; }
+.callout strong { color:var(--teal); }
+.callout.warn { border-left-color:var(--gold); background:var(--gold-lt); }
+.callout.warn strong { color:var(--gold); }
+
+/* PROGRESS SUMMARY */
+.summary-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:1.25rem; }
+.summary-card { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:12px 14px; text-align:center; }
+.summary-num { font-family:'DM Serif Display',Georgia,serif; font-size:1.8rem; color:var(--text); line-height:1; margin-bottom:4px; }
+.summary-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+
+/* SECTION LABEL */
+.section-label { font-size:10.5px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* FOOTER */
+.page-footer { text-align:center; font-size:11.5px; color:var(--muted); margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- CONSULTANT BAR -->
+  <div class="consultant-bar">
+    <div>
+      <div class="cb-eyebrow">Prepared by</div>
+      <div class="cb-name">Brie Edwards</div>
+      <div class="cb-role">Marketing & AI Consultant · Ocala, FL</div>
+    </div>
+    <div class="cb-right">
+      <strong>Client</strong> Julie Beck · Rainbow River Team · KW Cornerstone<br>
+      <strong>Document</strong> Master Action Plan & Checklist · March 2026
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-eyebrow">Master Action Plan · March 2026</div>
+    <div class="hdr-title">Your Roadmap to a Running System</div>
+    <div class="hdr-sub">Everything that needs to happen, who owns it, and in what order. Check items off as they're completed — this document tracks your progress from foundation to full automation.</div>
+    <div class="hdr-progress">
+      <div class="progress-label"><span>Overall completion</span><strong id="pct-label">0% complete</strong></div>
+      <div class="progress-bar"><div class="progress-fill" id="main-progress" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('all')">All Tasks</button>
+    <button class="tab" onclick="showTab('julie')">Julie's Tasks</button>
+    <button class="tab" onclick="showTab('brie')">Consultant Tasks</button>
+    <button class="tab" onclick="showTab('training')">Training Plan</button>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="leg"><span class="leg-badge lb-julie">Julie / Team</span> Tasks Julie or her admin handles independently</div>
+    <div class="leg"><span class="leg-badge lb-brie">Your Consultant Team</span> Tasks your consultant team builds and delivers</div>
+    <div class="leg"><span class="leg-badge lb-both">Both</span> Requires collaboration or a working session</div>
+    <div class="leg"><span class="leg-badge lb-training">Training</span> A scheduled training or class session</div>
+  </div>
+
+  <!-- ══ ALL TASKS ══ -->
+  <div id="panel-all" class="panel active">
+
+    <!-- PHASE 1 -->
+    <div class="phase-block">
+      <div class="phase-head">
+        <div class="phase-badge ph1-badge">1</div>
+        <div>
+          <div class="phase-title">Foundation — Week 1</div>
+          <div class="phase-period">The fixes that unblock everything else. Do these before anything else.</div>
+        </div>
+        <div class="phase-pct" id="ph1-pct">0 / 9 done</div>
+      </div>
+      <div class="phase-items" id="ph1-items">
+
+        <div class="section-div">Google Business — urgent</div>
+
+        <div class="action-row" data-phase="1">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Claim Julie's personal Google Business profile (Profile 1)</div>
+            <div class="action-note">Click "Own this business?" on the profile and go through Google's verification. Takes 1–7 days. Must be done first.</div>
+          </div>
+          <span class="owner-badge ob-julie">Julie / Team</span>
+        </div>
+
+        <div class="action-row" data-phase="1">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Fix service area on Profile 1 — change from Fort McCoy to Dunnellon / Rainbow River / Ocala</div>
+            <div class="action-note">Currently set to the wrong market. This is actively hurting local search ranking.</div>
+          </div>
+          <span class="owner-badge ob-julie">Julie / Team</span>
+        </div>
+
+        <div class="action-row" data-phase="1">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Get the Google Review link for the team profile (Profile 2) and share with Brie</div>
+            <div class="action-note">Search "Rainbow River Team KW" on Google → click "Write a review" → copy that URL. Goes into the review request template.</div>
+          </div>
+          <span class="owner-badge ob-julie">Julie / Team</span>
+        </div>
+
+        <div class="section-div">Communication templates</div>
+
+        <div class="action-row" data-phase="1">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Review and approve the 12 communication templates</div>
+            <div class="action-note">Read through each template in the Communication Playbook. Mark any wording you'd like adjusted — these need to sound like you.</div>
+          </div>
+          <span class="owner-badge ob-julie">Julie / Team</span>
+        </div>
+
+        <div class="action-row" data-phase="1">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Save Template 1 and Template 12 as iPhone shortcuts (all agents)</div>
+            <div class="action-note">Settings → General → Keyboard → Text Replacement. Type "t1" → full first contact message appears. Do this for T1, T4, T5, T12 to start.</div>
+          </div>
+          <span class="owner-badge ob-julie">Julie / Team</span>
+        </div>
+
+        <div class="action-row" data-phase="1">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Adjust template wording if needed and send final approved versions to Brie</div>
+            <div class="action-note">Any tone or phrasing changes should be flagged before the team starts using them.</div>
+          </div>
+          <span class="owner-badge ob-both">Both</span>
+        </div>
+
+        <div class="section-div">Social media quick fixes</div>
+
+        <div class="action-row" data-phase="1">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Connect Instagram (@rainbowriverteam) to Facebook via Meta Business Suite</div>
+            <div class="action-note">Free, 5-minute fix. Every Instagram post will automatically publish to Facebook. business.facebook.com → Settings → Instagram.</div>
+          </div>
+          <span class="owner-badge ob-julie">Julie / Team</span>
+        </div>
+
+        <div class="action-row" data-phase="1">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Update Instagram bio — add location, specialty, and website link</div>
+            <div class="action-note">Current bio needs a clear CTA and direct Brivity website link. Should say something like: "Rainbow River & Dunnellon area homes · Farm properties · Riverfront · rainbowriverproperties.com"</div>
+          </div>
+          <span class="owner-badge ob-both">Both</span>
+        </div>
+
+        <div class="action-row" data-phase="1">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Claim the Birdeye profile — free, takes 10 minutes</div>
+            <div class="action-note">Go to birdeye.com, search "Rainbow River Team Dunnellon," claim the existing profile. No payment required. Gives visibility into reviews across all platforms in one place.</div>
+          </div>
+          <span class="owner-badge ob-both">Both</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PHASE 2 -->
+    <div class="phase-block">
+      <div class="phase-head">
+        <div class="phase-badge ph2-badge">2</div>
+        <div>
+          <div class="phase-title">Build — Weeks 2 & 3</div>
+          <div class="phase-period">Brie builds the tools. Julie and admin start using them.</div>
+        </div>
+        <div class="phase-pct" id="ph2-pct">0 / 10 done</div>
+      </div>
+      <div class="phase-items" id="ph2-items">
+
+        <div class="section-div">Brie delivers</div>
+
+        <div class="action-row" data-phase="2">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Build Julie's listing content Claude prompt</div>
+            <div class="action-note">Julie inputs property details → gets MLS description, Facebook caption, Instagram caption, email blast in one output. Saves 30–45 min per listing.</div>
+          </div>
+          <span class="owner-badge ob-brie">Your Consultant Team</span>
+        </div>
+
+        <div class="action-row" data-phase="2">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Build buyer + seller transaction checklists (Brivity-ready format)</div>
+            <div class="action-note">Step-by-step checklist for every deal — from accepted offer to post-close. Formatted so admin can manage it in Brivity.</div>
+          </div>
+          <span class="owner-badge ob-brie">Your Consultant Team</span>
+        </div>
+
+        <div class="action-row" data-phase="2">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Build the 9-template Canva kit (listing, sold, market, lifestyle, review, tip, open house, achievement, community)</div>
+            <div class="action-note">All templates in KW team colors. Shared to Julie's Canva account. Admin can duplicate and swap photos/text for each new post.</div>
+          </div>
+          <span class="owner-badge ob-brie">Your Consultant Team</span>
+        </div>
+
+        <div class="action-row" data-phase="2">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Build lead routing rules document for Brivity</div>
+            <div class="action-note">Defines who gets the next lead, round-robin logic, specialty splits (farm vs residential), and escalation path back to Julie.</div>
+          </div>
+          <span class="owner-badge ob-both">Both</span>
+        </div>
+
+        <div class="action-row" data-phase="2">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Build 30-day social content calendar (first month)</div>
+            <div class="action-note">Mon/Wed/Fri posting schedule. Lifestyle, listing, and review content mixed. Matched to Tuesday/Thursday film days for efficient content batching.</div>
+          </div>
+          <span class="owner-badge ob-brie">Your Consultant Team</span>
+        </div>
+
+        <div class="section-div">Julie / admin sets up</div>
+
+        <div class="action-row" data-phase="2">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Activate Brivity speed-to-lead auto-response for new leads</div>
+            <div class="action-note">Set Template 1 text as the automatic response when a new lead registers. In Brivity → Settings → Lead Notifications → Auto-Response.</div>
+          </div>
+          <span class="owner-badge ob-julie">Julie / Team</span>
+        </div>
+
+        <div class="action-row" data-phase="2">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Activate 3 KW Command SmartPlans — long-term, mid-term, active buyer</div>
+            <div class="action-note">Pre-built nurture sequences included with KW membership. KW Command → SmartPlans → activate each one and assign to contact segments.</div>
+          </div>
+          <span class="owner-badge ob-julie">Julie / Team</span>
+        </div>
+
+        <div class="action-row" data-phase="2">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Hold team meeting — roll out communication templates to all agents</div>
+            <div class="action-note">20 minutes max. Frame as "team scripts" not a new system. Start with one expectation: use Template 1 on every new lead.</div>
+          </div>
+          <span class="owner-badge ob-julie">Julie / Team</span>
+        </div>
+
+        <div class="action-row" data-phase="2">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Start responding to Google reviews — 10 per week until caught up</div>
+            <div class="action-note">Use the response template from the Social Media Audit. Start with the most recent and work backward. Both profiles need responses.</div>
+          </div>
+          <span class="owner-badge ob-julie">Julie / Team</span>
+        </div>
+
+        <div class="action-row" data-phase="2">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Post first lifestyle content — Rainbow River photo or short Reel</div>
+            <div class="action-note">Does not need to be perfect. A 15-second river clip or a photo with a short local caption. Gets the new content strategy started.</div>
+          </div>
+          <span class="owner-badge ob-julie">Julie / Team</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PHASE 3 -->
+    <div class="phase-block">
+      <div class="phase-head">
+        <div class="phase-badge ph3-badge">3</div>
+        <div>
+          <div class="phase-title">Automate — Week 4 & Month 2</div>
+          <div class="phase-period">Templates become triggers. Claude enters the workflow.</div>
+        </div>
+        <div class="phase-pct" id="ph3-pct">0 / 8 done</div>
+      </div>
+      <div class="phase-items" id="ph3-items">
+
+        <div class="section-div">Automation setup</div>
+
+        <div class="action-row" data-phase="3">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Set Template 12 (review request) as a post-close trigger in KW Command SmartPlan</div>
+            <div class="action-note">Every closed deal automatically fires the review request text. Zero manual effort required from agents. This is the highest-ROI automation in the entire system.</div>
+          </div>
+          <span class="owner-badge ob-both">Both</span>
+        </div>
+
+        <div class="action-row" data-phase="3">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Set up monthly market report email to full database via KW Command Campaigns</div>
+            <div class="action-note">Automated monthly email to all past clients and leads with local market stats. Keeps Julie top-of-mind for referrals with zero ongoing effort.</div>
+          </div>
+          <span class="owner-badge ob-both">Both</span>
+        </div>
+
+        <div class="action-row" data-phase="3">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Schedule social posts for month 2 using Meta Business Suite</div>
+            <div class="action-note">Batch-create content on a Tuesday/Thursday film session and schedule the full month in one sitting. Should take 2–3 hours once Canva templates are ready.</div>
+          </div>
+          <span class="owner-badge ob-both">Both</span>
+        </div>
+
+        <div class="section-div">Claude introduction</div>
+
+        <div class="action-row" data-phase="3">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Introduce Julie to the listing content Claude prompt</div>
+            <div class="action-note">Walk through using it on a real listing together. She pastes property details, reviews the output, makes any edits, and publishes. First time should take under 5 minutes.</div>
+          </div>
+          <span class="owner-badge ob-training">Training</span>
+        </div>
+
+        <div class="action-row" data-phase="3">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Train admin on Claude for transaction communication drafts</div>
+            <div class="action-note">Admin uses Claude to draft milestone update messages for each contract. Reviews and sends. Removes repetitive writing from Julie's plate.</div>
+          </div>
+          <span class="owner-badge ob-training">Training</span>
+        </div>
+
+        <div class="action-row" data-phase="3">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Build and activate referral ask sequence in KW Command (30-day post-close)</div>
+            <div class="action-note">30 days after closing, a referral ask text fires automatically. Claude drafts it, admin approves the template, KW Command sends it.</div>
+          </div>
+          <span class="owner-badge ob-brie">Your Consultant Team</span>
+        </div>
+
+        <div class="action-row" data-phase="3">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">Publish 2 neighborhood guide pages on website (Rainbow River living + farm property guide)</div>
+            <div class="action-note">Hyper-local SEO content on the Brivity website. Claude writes the copy, admin publishes. Low competition keywords with high local search intent.</div>
+          </div>
+          <span class="owner-badge ob-both">Both</span>
+        </div>
+
+        <div class="action-row" data-phase="3">
+          <div class="cb" onclick="toggleItem(this)"></div>
+          <div class="action-content">
+            <div class="action-title">90-day review — what's working, what to adjust</div>
+            <div class="action-note">Brie reviews metrics with Julie: leads, Google review count, social follower growth, open rates. Adjust priorities for the next 90 days.</div>
+          </div>
+          <span class="owner-badge ob-both">Both</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ JULIE'S TASKS ══ -->
+  <div id="panel-julie" class="panel">
+    <div class="callout"><strong>Julie's tasks.</strong> Everything on this list can be done without waiting on Brie. These are your independent action items — the things only you or your admin can handle.</div>
+    <div id="julie-filtered"></div>
+  </div>
+
+  <!-- ══ BRIE'S TASKS ══ -->
+  <div id="panel-brie" class="panel">
+    <div class="callout" style="border-left-color:var(--purple);background:var(--purple-lt);"><strong style="color:var(--purple);">Consultant deliverables.</strong> Everything on this list is being built and delivered by your consultant team. Nothing here requires action from Julie until it's delivered. You'll receive each deliverable as it's completed — nothing here requires action from Julie until it's delivered.</div>
+    <div id="brie-filtered"></div>
+  </div>
+
+  <!-- ══ TRAINING PLAN ══ -->
+  <div id="panel-training" class="panel">
+
+    <div class="callout warn"><strong>Training approach:</strong> Start with Julie and admin only. Once they're comfortable and can vouch for the tools, roll out to the full agent team. Agents adopt technology when they see their colleagues using it successfully — not when a consultant tells them to.</div>
+
+    <div class="section-label">Training sessions — in recommended order</div>
+    <div class="training-grid">
+
+      <div class="training-card">
+        <div class="training-head">
+          <div class="training-num">Session 01 · Week 2</div>
+          <div class="training-title">Canva Basics + Team Templates</div>
+          <div class="training-who">Julie + Admin · 60–90 minutes · Video call or in person</div>
+        </div>
+        <div class="training-body">
+          <div class="training-item"><div class="t-dot" style="background:var(--gold)"></div>Tour the Canva interface — where everything lives</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--gold)"></div>Walk through each of the 9 team templates</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--gold)"></div>How to duplicate a template for a new listing</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--gold)"></div>How to swap photos, change text, and export</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--gold)"></div>How to use Brand Kit to keep colors consistent</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--gold)"></div>How to schedule a post directly from Canva to Instagram/Facebook</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--gold)"></div>Practice: create a listing post live using a real property</div>
+        </div>
+        <div class="training-footer">Outcome: Admin can independently create and post all 9 template types without assistance.</div>
+      </div>
+
+      <div class="training-card">
+        <div class="training-head">
+          <div class="training-num">Session 02 · Week 3</div>
+          <div class="training-title">Brivity + KW Command Essentials</div>
+          <div class="training-who">Julie + Admin · 60 minutes · Screen share</div>
+        </div>
+        <div class="training-body">
+          <div class="training-item"><div class="t-dot" style="background:var(--info)"></div>Lead routing — where new leads go and how to assign them</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--info)"></div>How to log a call or note on a contact record</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--info)"></div>Setting up the auto-response for new leads</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--info)"></div>Activating and managing SmartPlans</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--info)"></div>Transaction checklists — how to use them in Brivity</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--info)"></div>Running a market report and emailing to database</div>
+        </div>
+        <div class="training-footer">Outcome: Admin owns the Brivity dashboard day-to-day. Julie can see deal status without asking agents.</div>
+      </div>
+
+      <div class="training-card">
+        <div class="training-head">
+          <div class="training-num">Session 03 · Week 4</div>
+          <div class="training-title">Introduction to Claude AI</div>
+          <div class="training-who">Julie + Admin · 45–60 minutes · Screen share</div>
+        </div>
+        <div class="training-body">
+          <div class="training-item"><div class="t-dot" style="background:var(--teal)"></div>What Claude is and what it can do (plain language, no jargon)</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--teal)"></div>The listing content prompt — live walkthrough on a real listing</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--teal)"></div>How to review and edit Claude's output (it's a first draft, not final)</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--teal)"></div>Using Claude to draft transaction update messages</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--teal)"></div>Using Claude to write Google review responses</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--teal)"></div>Q&A — let Julie and admin try it on their own tasks live</div>
+        </div>
+        <div class="training-footer">Outcome: Julie and admin are comfortable using Claude for listing content and communications independently.</div>
+      </div>
+
+      <div class="training-card">
+        <div class="training-head">
+          <div class="training-num">Session 04 · Month 2</div>
+          <div class="training-title">Google Business + Review Management</div>
+          <div class="training-who">Julie + Admin · 30 minutes · Screen share</div>
+        </div>
+        <div class="training-body">
+          <div class="training-item"><div class="t-dot" style="background:var(--rust)"></div>Walk through both Google profiles — what each one is</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--rust)"></div>How to post a Google Business update (listings, market news)</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--rust)"></div>How to respond to reviews using the template</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--rust)"></div>How to use Claude to write review responses at scale</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--rust)"></div>How to track Google Business insights (views, clicks, calls)</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--rust)"></div>Birdeye walkthrough — the dashboard and what it monitors</div>
+        </div>
+        <div class="training-footer">Outcome: Admin manages Google Business weekly with no assistance. Review responses go out within 48 hours of each new review.</div>
+      </div>
+
+      <div class="training-card">
+        <div class="training-head">
+          <div class="training-num">Session 05 · Month 2</div>
+          <div class="training-title">Social Media Workflow — Batch & Schedule</div>
+          <div class="training-who">Admin · 45 minutes · Screen share</div>
+        </div>
+        <div class="training-body">
+          <div class="training-item"><div class="t-dot" style="background:var(--purple)"></div>How to batch-create a full month of content in one session</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--purple)"></div>Meta Business Suite — scheduling posts across FB and IG</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--purple)"></div>Using Claude to write captions and hashtag sets</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--purple)"></div>The content calendar — how to follow it week by week</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--purple)"></div>What to post when there's no new listing (lifestyle, tips, reviews)</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--purple)"></div>How to film a basic Reel on an iPhone — no equipment needed</div>
+        </div>
+        <div class="training-footer">Outcome: Admin independently runs the social calendar each month. Content batched on film days, scheduled ahead.</div>
+      </div>
+
+      <div class="training-card">
+        <div class="training-head">
+          <div class="training-num">Session 06 · Month 3</div>
+          <div class="training-title">Agent Team Rollout — AI Tools</div>
+          <div class="training-who">Full team (all agents) · 30 minutes · Team meeting</div>
+        </div>
+        <div class="training-body">
+          <div class="training-item"><div class="t-dot" style="background:var(--navy)"></div>What Claude is — show, don't explain (live demo)</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--navy)"></div>3 specific use cases for buyer agents (follow-up drafts, showing recaps, offer summaries)</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--navy)"></div>How to use a template + Claude together to send better client messages</div>
+          <div class="training-item"><div class="t-dot" style="background:var(--navy)"></div>Q&A — let agents ask questions and try it on their own deals</div>
+        </div>
+        <div class="training-footer">By this point Julie and admin are advocates. Peer credibility does the work — this session introduces, not convinces.</div>
+      </div>
+
+    </div>
+
+    <div class="callout"><strong>Training note:</strong> Sessions 01–03 happen while the system is being built — so Julie and admin are learning tools that are already live and ready to use. No training for training's sake. Everything practiced in a session gets used the next day.</div>
+
+  </div>
+
+  <div class="page-footer">
+    Rainbow River Team · Master Action Plan · March 2026 &nbsp;·&nbsp; Prepared by <strong>Brie Edwards</strong> · Marketing & AI Consultant · Confidential
+  </div>
+
+</div>
+
+<script>
+const TASKS = [];
+
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.target.classList.add('active');
+  if(id === 'julie') buildFiltered('julie');
+  if(id === 'brie') buildFiltered('brie');
+}
+
+function toggleItem(cb) {
+  cb.classList.toggle('checked');
+  cb.textContent = cb.classList.contains('checked') ? '✓' : '';
+  const row = cb.closest('.action-row');
+  const title = row.querySelector('.action-title');
+  row.classList.toggle('done-row');
+  title.classList.toggle('done-text');
+  updateProgress();
+}
+
+function updateProgress() {
+  const allRows = document.querySelectorAll('#panel-all .action-row');
+  const done = document.querySelectorAll('#panel-all .action-row .cb.checked').length;
+  const total = allRows.length;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  document.getElementById('main-progress').style.width = pct + '%';
+  document.getElementById('pct-label').textContent = pct + '% complete';
+
+  [1,2,3].forEach(ph => {
+    const phRows = document.querySelectorAll(`#panel-all .action-row[data-phase="${ph}"]`);
+    const phDone = document.querySelectorAll(`#panel-all .action-row[data-phase="${ph}"] .cb.checked`).length;
+    const el = document.getElementById('ph'+ph+'-pct');
+    if(el) el.textContent = phDone + ' / ' + phRows.length + ' done';
+  });
+}
+
+function buildFiltered(type) {
+  const container = document.getElementById(type+'-filtered');
+  if(!container) return;
+  const allRows = document.querySelectorAll('#panel-all .action-row');
+  let html = '<div class="phase-block"><div class="phase-items">';
+  let count = 0;
+  allRows.forEach(row => {
+    const badge = row.querySelector('.owner-badge');
+    if(!badge) return;
+    const cls = badge.className;
+    const include = type === 'julie'
+      ? (cls.includes('ob-julie') || cls.includes('ob-both'))
+      : (cls.includes('ob-brie') || cls.includes('ob-both'));
+    if(include) {
+      html += row.outerHTML;
+      count++;
+    }
+  });
+  html += '</div></div>';
+  if(count === 0) html = '<div class="callout">No tasks in this category yet.</div>';
+
+  container.innerHTML = html;
+  container.querySelectorAll('.cb').forEach(cb => {
+    cb.onclick = function() { toggleItem(this); };
+  });
+}
+
+updateProgress();
+</script>
+</body>
+</html>

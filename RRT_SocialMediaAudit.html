@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rainbow River Team — Social Media Audit</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#1A2640; --navy2:#243350;
+  --teal:#0D7C66; --teal-md:#1A9B80; --teal-lt:#E8F5F2;
+  --sand:#F7F3EE; --cream:#FDFBF8; --white:#fff;
+  --border:#E2E8F0; --border2:#CBD5E1;
+  --slate:#64748B; --muted:#94A3B8; --text:#1A2640;
+  --rust:#C0472B; --rust-lt:#FBF0ED;
+  --gold:#A07820; --gold-lt:#FBF6ED;
+  --green:#3B6D11; --green-lt:#EAF3DE;
+  --info:#185FA5; --info-lt:#E6F1FB;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'DM Sans',sans-serif; background:var(--sand); color:var(--text); font-size:14px; line-height:1.6; }
+.app { max-width:980px; margin:0 auto; padding:1.5rem 1.5rem 3rem; }
+
+/* CONSULTANT BAR */
+.consultant-bar {
+  background:var(--cream); border:1px solid var(--border); border-radius:12px;
+  padding:1rem 2rem; margin-bottom:1rem;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.cb-left { }
+.cb-eyebrow { font-size:10px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:3px; }
+.cb-name { font-family:'DM Serif Display',Georgia,serif; font-size:1.15rem; color:var(--navy); }
+.cb-role { font-size:12px; color:var(--slate); }
+.cb-right { text-align:right; font-size:12.5px; color:var(--slate); line-height:1.8; }
+.cb-right strong { color:var(--navy); }
+
+/* HEADER */
+.hdr { background:var(--navy); border-radius:14px; padding:2.25rem 2.75rem 2rem; margin-bottom:1.5rem; color:white; position:relative; overflow:hidden; }
+.hdr::before { content:''; position:absolute; top:-80px; right:-80px; width:280px; height:280px; border-radius:50%; background:var(--teal); opacity:0.1; }
+.hdr-eyebrow { font-size:10.5px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.5); margin-bottom:8px; }
+.hdr-title { font-family:'DM Serif Display',Georgia,serif; font-size:1.9rem; margin-bottom:6px; }
+.hdr-sub { font-size:13px; color:rgba(255,255,255,0.55); max-width:520px; line-height:1.65; }
+.hdr-stats { display:flex; gap:2rem; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid rgba(255,255,255,0.1); }
+.hdr-stat strong { display:block; color:rgba(255,255,255,0.85); font-size:13.5px; margin-bottom:2px; }
+.hdr-stat span { font-size:11.5px; color:rgba(255,255,255,0.4); }
+
+/* TABS */
+.tabs { display:flex; gap:6px; margin-bottom:1.25rem; flex-wrap:wrap; }
+.tab { padding:7px 16px; border-radius:20px; border:1px solid var(--border); background:var(--white); color:var(--slate); font-size:13px; cursor:pointer; font-family:inherit; transition:all 0.15s; }
+.tab.active { background:var(--navy); color:white; border-color:transparent; font-weight:500; }
+.tab:hover:not(.active) { border-color:var(--navy); color:var(--navy); }
+
+.panel { display:none; }
+.panel.active { display:block; }
+
+/* SCORE CARDS */
+.score-row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:1.5rem; }
+.score-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:16px 18px; position:relative; overflow:hidden; }
+.score-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; }
+.score-card.ig::before { background:#E1306C; }
+.score-card.fb::before { background:#1877F2; }
+.score-card.gb::before { background:#4285F4; }
+.score-platform { font-size:10px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+.score-handle { font-size:14px; font-weight:500; color:var(--text); margin-bottom:8px; }
+.score-metrics { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
+.score-metric { background:var(--sand); border-radius:6px; padding:6px 8px; }
+.score-metric-num { font-size:1.1rem; font-weight:600; color:var(--text); line-height:1; }
+.score-metric-label { font-size:10px; color:var(--muted); margin-top:2px; }
+.score-grade { display:inline-flex; align-items:center; gap:6px; }
+.grade-pill { font-size:11px; font-weight:600; padding:3px 10px; border-radius:20px; }
+.grade-f { background:var(--rust-lt); color:var(--rust); }
+.grade-c { background:var(--gold-lt); color:var(--gold); }
+.grade-b { background:var(--info-lt); color:var(--info); }
+.grade-a { background:var(--green-lt); color:var(--green); }
+
+/* PLATFORM DEEP DIVES */
+.platform-grid { display:grid; grid-template-columns:3fr 2fr; gap:1.25rem; margin-bottom:1.25rem; }
+
+.finding-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:10px; }
+.finding-head { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.finding-icon { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.finding-title { font-size:13.5px; font-weight:500; color:var(--text); }
+.finding-body { font-size:12.5px; color:var(--slate); line-height:1.6; }
+
+.action-card { background:var(--white); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:10px; }
+.action-head { padding:8px 14px; font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; border-bottom:1px solid var(--border); }
+.action-head.now { background:var(--rust-lt); color:var(--rust); }
+.action-head.soon { background:var(--gold-lt); color:var(--gold); }
+.action-head.later { background:var(--teal-lt); color:var(--teal); }
+.action-body { padding:10px 14px; }
+.action-item { display:flex; gap:8px; align-items:flex-start; padding:5px 0; border-bottom:0.5px solid var(--border); font-size:12.5px; color:var(--text); line-height:1.5; }
+.action-item:last-child { border-bottom:none; }
+.action-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; margin-top:6px; }
+.dot-red { background:var(--rust); }
+.dot-gold { background:#C89840; }
+.dot-teal { background:var(--teal); }
+
+/* DIAGNOSIS */
+.diag-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:1.25rem; }
+.diag-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+.diag-label { font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
+.diag-title { font-size:13.5px; font-weight:500; color:var(--text); margin-bottom:5px; }
+.diag-text { font-size:12.5px; color:var(--slate); line-height:1.6; }
+
+/* CONTENT STRATEGY */
+.content-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:1.25rem; }
+.content-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+.content-type { font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:5px; }
+.ct-lifestyle { color:#0D7C66; }
+.ct-listing { color:#185FA5; }
+.ct-social { color:#A07820; }
+.ct-market { color:#C0472B; }
+.content-name { font-size:13.5px; font-weight:500; color:var(--text); margin-bottom:4px; }
+.content-desc { font-size:12px; color:var(--slate); line-height:1.55; margin-bottom:8px; }
+.content-freq { font-size:11px; font-weight:500; padding:2px 8px; border-radius:20px; display:inline-block; }
+.freq-high { background:var(--green-lt); color:var(--green); }
+.freq-med { background:var(--info-lt); color:var(--info); }
+.freq-low { background:var(--sand); color:var(--slate); }
+
+/* CAL GRID */
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:1.25rem; }
+.cal-day { background:var(--white); border:1px solid var(--border); border-radius:8px; padding:10px 8px; text-align:center; }
+.cal-day-name { font-size:10px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px; }
+.cal-post { font-size:11px; padding:4px 6px; border-radius:5px; margin-bottom:4px; line-height:1.3; text-align:left; }
+.cal-post.lifestyle { background:var(--teal-lt); color:var(--teal); }
+.cal-post.listing { background:var(--info-lt); color:var(--info); }
+.cal-post.market { background:var(--rust-lt); color:var(--rust); }
+.cal-post.review { background:var(--green-lt); color:var(--green); }
+.cal-post.tip { background:var(--gold-lt); color:var(--gold); }
+.cal-off { font-size:10px; color:var(--muted); margin-top:4px; }
+
+/* CALLOUT */
+.callout { border-left:3px solid var(--teal); background:var(--teal-lt); border-radius:0 8px 8px 0; padding:12px 16px; font-size:13px; color:var(--text); line-height:1.65; margin-bottom:1.25rem; }
+.callout strong { color:var(--teal); }
+.warn { border-left-color:var(--gold); background:var(--gold-lt); }
+.warn strong { color:var(--gold); }
+.alert { border-left-color:var(--rust); background:var(--rust-lt); }
+.alert strong { color:var(--rust); }
+
+/* SECTION LABEL */
+.section-label { font-size:10.5px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* FOOTER */
+.page-footer { text-align:center; font-size:11.5px; color:var(--muted); margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- CONSULTANT BAR -->
+  <div class="consultant-bar">
+    <div class="cb-left">
+      <div class="cb-eyebrow">Prepared by</div>
+      <div class="cb-name">Brie Edwards</div>
+      <div class="cb-role">Marketing & AI Consultant · Ocala, FL</div>
+    </div>
+    <div class="cb-right">
+      <strong>Prepared for</strong> Julie Beck · Rainbow River Team · KW Cornerstone<br>
+      <strong>Date</strong> March 2026 &nbsp;·&nbsp; <strong>Report</strong> Social Media Audit
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-eyebrow">Social Media Audit · March 2026</div>
+    <div class="hdr-title">Social Presence Review</div>
+    <div class="hdr-sub">Instagram · Facebook · Google Business — a complete assessment of where the Rainbow River Team stands, what's working, and the exact steps to fix what isn't.</div>
+    <div class="hdr-stats">
+      <div class="hdr-stat"><strong>3 platforms</strong><span>Audited</span></div>
+      <div class="hdr-stat"><strong>365 posts</strong><span>Published (IG)</span></div>
+      <div class="hdr-stat"><strong>452 followers</strong><span>Instagram</span></div>
+      <div class="hdr-stat"><strong>526 likes</strong><span>Facebook</span></div>
+      <div class="hdr-stat"><strong>2 Google profiles</strong><span>Split reviews — needs fix</span></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('overview')">Overview</button>
+    <button class="tab" onclick="showTab('instagram')">Instagram</button>
+    <button class="tab" onclick="showTab('facebook')">Facebook</button>
+    <button class="tab" onclick="showTab('google')">Google Business</button>
+    <button class="tab" onclick="showTab('strategy')">Content Strategy</button>
+    <button class="tab" onclick="showTab('calendar')">Posting Calendar</button>
+  </div>
+
+  <!-- ══ OVERVIEW ══ -->
+  <div id="panel-overview" class="panel active">
+
+    <div class="callout alert"><strong>The core problem in one sentence:</strong> The Rainbow River Team has published 365 Instagram posts and has only 452 followers to show for it — that's a content strategy problem, not a consistency problem. Julie is showing up. The content just isn't designed to attract, convert, or grow.</div>
+
+    <div class="section-label">Platform scorecards</div>
+    <div class="score-row">
+      <div class="score-card ig">
+        <div class="score-platform">Instagram</div>
+        <div class="score-handle">@rainbowriverteam</div>
+        <div class="score-metrics">
+          <div class="score-metric"><div class="score-metric-num">452</div><div class="score-metric-label">Followers</div></div>
+          <div class="score-metric"><div class="score-metric-num">365</div><div class="score-metric-label">Posts</div></div>
+          <div class="score-metric"><div class="score-metric-num">1.24</div><div class="score-metric-label">Followers per post</div></div>
+          <div class="score-metric"><div class="score-metric-num">Low</div><div class="score-metric-label">Est. engagement</div></div>
+        </div>
+        <div class="score-grade"><span class="grade-pill grade-c">C — Needs strategy overhaul</span></div>
+      </div>
+      <div class="score-card fb">
+        <div class="score-platform">Facebook</div>
+        <div class="score-handle">@RainbowRiverTeamKW</div>
+        <div class="score-metrics">
+          <div class="score-metric"><div class="score-metric-num">526</div><div class="score-metric-label">Page likes</div></div>
+          <div class="score-metric"><div class="score-metric-num">14</div><div class="score-metric-label">Talking about</div></div>
+          <div class="score-metric"><div class="score-metric-num">2.7%</div><div class="score-metric-label">Engagement rate</div></div>
+          <div class="score-metric"><div class="score-metric-num">Generic</div><div class="score-metric-label">Content type</div></div>
+        </div>
+        <div class="score-grade"><span class="grade-pill grade-c">C+ — Low engagement</span></div>
+      </div>
+      <div class="score-card gb">
+        <div class="score-platform">Google Business</div>
+        <div class="score-handle">2 profiles — needs consolidation</div>
+        <div class="score-metrics">
+          <div class="score-metric"><div class="score-metric-num">97</div><div class="score-metric-label">Reviews (Profile 1)</div></div>
+          <div class="score-metric"><div class="score-metric-num">1</div><div class="score-metric-label">Reviews (Profile 2)</div></div>
+          <div class="score-metric"><div class="score-metric-num">Unclaimed</div><div class="score-metric-label">Profile 1 status</div></div>
+          <div class="score-metric"><div class="score-metric-num">Wrong area</div><div class="score-metric-label">Service area set</div></div>
+        </div>
+        <div class="score-grade"><span class="grade-pill grade-f">Urgent — fix before anything else</span></div>
+      </div>
+    </div>
+
+    <div class="section-label">Root cause diagnosis</div>
+    <div class="diag-grid">
+      <div class="diag-card">
+        <div class="diag-label">Problem 01</div>
+        <div class="diag-title">Volume without strategy</div>
+        <div class="diag-text">365 posts is impressive effort. But if posts aren't designed to attract new followers — with strong hooks, local relevance, or shareable value — they only reach people who already follow the account. The audience can't grow if the content only speaks to itself.</div>
+      </div>
+      <div class="diag-card">
+        <div class="diag-label">Problem 02</div>
+        <div class="diag-title">Generic content in a specific market</div>
+        <div class="diag-text">Posts like "clean finishes matter in bathrooms" or "buyers notice thoughtful details" could come from any real estate team in America. The Rainbow River area is visually stunning and deeply unique. Content that doesn't use that advantage is leaving the team's biggest differentiator unused.</div>
+      </div>
+      <div class="diag-card">
+        <div class="diag-label">Problem 03</div>
+        <div class="diag-title">5-star reputation not amplified</div>
+        <div class="diag-text">395 reviews at 5 stars is exceptional social proof. None of it appears to be actively shared on social media. A weekly or bi-weekly review highlight post alone would add credibility and reduce buyer/seller hesitation for anyone discovering the team for the first time.</div>
+      </div>
+      <div class="diag-card">
+        <div class="diag-label">Problem 04</div>
+        <div class="diag-title">Two Google Business profiles — reviews split</div>
+        <div class="diag-text">There are two separate Google Business profiles — Julie's personal agent profile (97 reviews, likely unclaimed, wrong service area) and the team profile (1 review, correct area). Reviews are split across both. The personal profile appears unmanaged. This is actively hurting search visibility and needs to be the first fix.</div>
+      </div>
+    </div>
+
+    <div class="callout warn"><strong>The opportunity:</strong> The Dunnellon / Rainbow River area is genuinely beautiful and under-represented on real estate social media. There is essentially zero local competition for nature-focused, lifestyle-driven real estate content in this market. One well-planned content shift could make the Rainbow River Team the dominant social voice for this area within 90 days.</div>
+
+  </div>
+
+  <!-- ══ INSTAGRAM ══ -->
+  <div id="panel-instagram" class="panel">
+
+    <div class="callout"><strong>Instagram @rainbowriverteam</strong> — the most important platform for this team. Real estate buyers in the 35–65 age range (the primary Dunnellon buyer) increasingly use Instagram to discover agents. 365 posts with 452 followers means content is not converting discovery into follows.</div>
+
+    <div class="section-label">What's there now</div>
+    <div class="platform-grid">
+      <div>
+        <div class="finding-card">
+          <div class="finding-head"><div class="finding-icon" style="background:var(--green)"></div><div class="finding-title">Account is active and posting</div></div>
+          <div class="finding-body">365 posts is consistent effort. The account is live, posting regularly, and not abandoned. That foundation matters — it's much easier to fix strategy than to rebuild a dead account.</div>
+        </div>
+        <div class="finding-card">
+          <div class="finding-head"><div class="finding-icon" style="background:var(--rust)"></div><div class="finding-title">1.24 followers per post — well below benchmark</div></div>
+          <div class="finding-body">A healthy growth ratio for a local real estate account is roughly 5–10 new followers per post, especially in a niche market. At 1.24, the content is not attracting new audiences. Posts are reaching existing followers only.</div>
+        </div>
+        <div class="finding-card">
+          <div class="finding-head"><div class="finding-icon" style="background:var(--rust)"></div><div class="finding-title">Generic home-tip content dominates</div></div>
+          <div class="finding-body">Posts observed include bathroom design tips, buyer advice, and general real estate content — the same content posted by thousands of agents nationwide. This type of content has no local hook and gives someone no reason to follow this account specifically over any other real estate account.</div>
+        </div>
+        <div class="finding-card">
+          <div class="finding-head"><div class="finding-icon" style="background:var(--rust)"></div><div class="finding-title">Rainbow River lifestyle is absent</div></div>
+          <div class="finding-body">The team's biggest brand asset — the literal Rainbow River — does not appear to be featured regularly. Tubing, kayaking, river access properties, wildlife, sunsets, and the Dunnellon lifestyle are what make this market different from every other Florida market. None of that is showing up in the content.</div>
+        </div>
+        <div class="finding-card">
+          <div class="finding-head"><div class="finding-icon" style="background:var(--gold)"></div><div class="finding-title">No Reels strategy visible</div></div>
+          <div class="finding-body">Instagram's algorithm heavily favors Reels over static posts for reach. An account posting primarily static images is limiting its organic discovery potential significantly. One Reel of the Rainbow River can reach thousands of non-followers. Static posts rarely do.</div>
+        </div>
+      </div>
+      <div>
+        <div class="action-card">
+          <div class="action-head now">Fix immediately</div>
+          <div class="action-body">
+            <div class="action-item"><div class="action-dot dot-red"></div>Switch profile to a Business account if not already (enables analytics and ads)</div>
+            <div class="action-item"><div class="action-dot dot-red"></div>Update bio to include location, specialty, and a clear CTA with website link</div>
+            <div class="action-item"><div class="action-dot dot-red"></div>Add a link-in-bio tool (Linktree or direct Brivity link) so followers can search listings</div>
+            <div class="action-item"><div class="action-dot dot-red"></div>Pin 3 posts to profile top: a listing, a review, and a lifestyle shot</div>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-head soon">Fix within 30 days</div>
+          <div class="action-body">
+            <div class="action-item"><div class="action-dot dot-gold"></div>Introduce Rainbow River lifestyle Reels — even a 15-second river clip performs</div>
+            <div class="action-item"><div class="action-dot dot-gold"></div>Post 1 client review graphic per week using the Canva testimonial template</div>
+            <div class="action-item"><div class="action-dot dot-gold"></div>Establish 3-posts-per-week cadence: listing, lifestyle, market or tip</div>
+            <div class="action-item"><div class="action-dot dot-gold"></div>Add location tags to every post (Dunnellon, Rainbow River, Ocala)</div>
+            <div class="action-item"><div class="action-dot dot-gold"></div>Use 10–15 local hashtags per post (see strategy tab for recommended list)</div>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-head later">Fix within 60 days</div>
+          <div class="action-body">
+            <div class="action-item"><div class="action-dot dot-teal"></div>Film a monthly "Life on the Rainbow River" reel — no budget required</div>
+            <div class="action-item"><div class="action-dot dot-teal"></div>Connect Instagram to Facebook so posts publish to both simultaneously</div>
+            <div class="action-item"><div class="action-dot dot-teal"></div>Run a targeted $50–100/month Instagram ad campaign for listing launch posts</div>
+          </div>
+        </div>
+
+        <div style="background:var(--sand);border-radius:10px;padding:12px 14px;margin-top:4px;">
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Realistic growth target</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">
+            <div><div style="font-size:1.2rem;font-weight:600;color:var(--teal);">452</div><div style="font-size:10px;color:var(--muted);">Today</div></div>
+            <div><div style="font-size:1.2rem;font-weight:600;color:var(--gold);">700+</div><div style="font-size:10px;color:var(--muted);">Day 30</div></div>
+            <div><div style="font-size:1.2rem;font-weight:600;color:var(--green);">1,200+</div><div style="font-size:10px;color:var(--muted);">Day 90</div></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">Achievable with 3 posts/week, consistent local hashtags, and at least 2 Reels per month. No paid ads required to hit these numbers.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ FACEBOOK ══ -->
+  <div id="panel-facebook" class="panel">
+
+    <div class="callout"><strong>Facebook @RainbowRiverTeamKW</strong> — 526 page likes, 14 people "talking about" it. That talking-about number is the real indicator — it means almost nobody is engaging with or sharing posts. Facebook skews older (45–65) which is actually the sweet spot for the Dunnellon buyer. The audience is there. The content isn't earning engagement.</div>
+
+    <div class="section-label">What's there now</div>
+    <div class="platform-grid">
+      <div>
+        <div class="finding-card">
+          <div class="finding-head"><div class="finding-icon" style="background:var(--green)"></div><div class="finding-title">Page is set up and active</div></div>
+          <div class="finding-body">The page exists, has the correct business information, phone number, email, and website link. Posts are going out consistently. This is the right foundation.</div>
+        </div>
+        <div class="finding-card">
+          <div class="finding-head"><div class="finding-icon" style="background:var(--rust)"></div><div class="finding-title">14 people "talking about" = near-zero reach</div></div>
+          <div class="finding-body">Facebook's "talking about" metric counts likes, comments, shares, and check-ins over the last 7 days. A healthy local business page with 526 followers should see 50–100+ talking about. At 14, posts are not triggering the algorithm to distribute to non-followers at all.</div>
+        </div>
+        <div class="finding-card">
+          <div class="finding-head"><div class="finding-icon" style="background:var(--rust)"></div><div class="finding-title">Generic home tips are not shareable</div></div>
+          <div class="finding-body">The most recent post observed: "Clean finishes and functional layouts matter most in bathrooms. Small updates can make a space feel refreshed and modern." This type of content generates zero shares because there's no reason for a local buyer to share it with their friends. Shareable content is either local, emotional, or useful in a specific way.</div>
+        </div>
+        <div class="finding-card">
+          <div class="finding-head"><div class="finding-icon" style="background:var(--gold)"></div><div class="finding-title">Instagram not connected to Facebook</div></div>
+          <div class="finding-body">If the Instagram account were connected through Meta Business Suite, every Instagram post would automatically also publish to Facebook — doubling output with zero extra effort. This is a free 5-minute fix that the team appears not to have done.</div>
+        </div>
+        <div class="finding-card">
+          <div class="finding-head"><div class="finding-icon" style="background:var(--gold)"></div><div class="finding-title">No use of Facebook Groups or local community</div></div>
+          <div class="finding-body">Dunnellon and the Rainbow River area have active local Facebook Groups where residents share community news, ask for recommendations, and discuss local events. The team is not visibly participating in these as a community resource — a significant missed opportunity for organic visibility.</div>
+        </div>
+      </div>
+      <div>
+        <div class="action-card">
+          <div class="action-head now">Fix immediately</div>
+          <div class="action-body">
+            <div class="action-item"><div class="action-dot dot-red"></div>Connect Instagram to Facebook via Meta Business Suite (free, 5 minutes)</div>
+            <div class="action-item"><div class="action-dot dot-red"></div>Update page cover photo — should be a stunning Rainbow River or local property photo</div>
+            <div class="action-item"><div class="action-dot dot-red"></div>Pin a post to the top of the page featuring the team's best review</div>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-head soon">Fix within 30 days</div>
+          <div class="action-body">
+            <div class="action-item"><div class="action-dot dot-gold"></div>Replace generic home tips with local market data, listings, and lifestyle posts</div>
+            <div class="action-item"><div class="action-dot dot-gold"></div>Share every new listing in relevant local Facebook Groups (where permitted)</div>
+            <div class="action-item"><div class="action-dot dot-gold"></div>Post 1 "just sold" with a client shoutout per closed deal — these get shares</div>
+            <div class="action-item"><div class="action-dot dot-gold"></div>Engage with 3–5 posts per week in Dunnellon community groups as the page</div>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-head later">Fix within 60 days</div>
+          <div class="action-body">
+            <div class="action-item"><div class="action-dot dot-teal"></div>Run a boosted listing post ($20–50) on each new listing — very effective in this market</div>
+            <div class="action-item"><div class="action-dot dot-teal"></div>Create a Facebook Event for each open house</div>
+            <div class="action-item"><div class="action-dot dot-teal"></div>Build a monthly "Rainbow River Market Update" post with local stats</div>
+          </div>
+        </div>
+
+        <div class="callout warn" style="margin-top:4px;">
+          <strong>Quick win:</strong> The single fastest way to grow Facebook engagement is "just sold" posts that tag the buyer (with permission) and describe the story — how long they searched, what they love about the home. These get shared organically by the client, their family, and their friends. One good one reaches hundreds of non-followers for free.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ GOOGLE BUSINESS ══ -->
+  <div id="panel-google" class="panel">
+
+    <div class="callout alert"><strong>Critical finding — two separate Google Business profiles exist.</strong> Julie has a personal agent profile with 97 reviews, and there is a separate team profile with only 1 review. Reviews are split between them, the personal profile appears unclaimed, and the service area on the personal profile is wrong. This needs to be resolved before any other Google work happens.</div>
+
+    <!-- TWO PROFILE COMPARISON -->
+    <div class="section-label">The two profiles — side by side</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem;">
+
+      <div style="background:var(--white);border:2px solid var(--rust);border-radius:12px;overflow:hidden;">
+        <div style="background:var(--rust-lt);padding:10px 16px;border-bottom:1px solid var(--border);">
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--rust);margin-bottom:2px;">Profile 1 — Personal (Agent)</div>
+          <div style="font-size:14px;font-weight:500;color:var(--text);">Julie Beck, Rainbow River Team, KW Cornerstone Realty</div>
+        </div>
+        <div style="padding:14px 16px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+            <div style="background:var(--sand);border-radius:6px;padding:8px 10px;">
+              <div style="font-size:1.2rem;font-weight:600;color:var(--text);">97</div>
+              <div style="font-size:10px;color:var(--muted);">Google reviews</div>
+            </div>
+            <div style="background:var(--sand);border-radius:6px;padding:8px 10px;">
+              <div style="font-size:1.2rem;font-weight:600;color:var(--text);">5.0 ★</div>
+              <div style="font-size:10px;color:var(--muted);">Rating</div>
+            </div>
+            <div style="background:var(--sand);border-radius:6px;padding:8px 10px;">
+              <div style="font-size:1.2rem;font-weight:600;color:var(--rust);">?</div>
+              <div style="font-size:10px;color:var(--muted);">Claim status</div>
+            </div>
+            <div style="background:var(--sand);border-radius:6px;padding:8px 10px;">
+              <div style="font-size:1.2rem;font-weight:600;color:var(--text);">19+</div>
+              <div style="font-size:10px;color:var(--muted);">Photos</div>
+            </div>
+          </div>
+          <div class="finding-card" style="margin-bottom:6px;">
+            <div class="finding-head"><div class="finding-icon" style="background:var(--rust)"></div><div class="finding-title">Likely unclaimed — says "Own this business?"</div></div>
+            <div class="finding-body">Google shows "Own this business?" on this profile, which strongly suggests it has not been claimed and verified by Julie. An unclaimed profile cannot be managed, updated, or responded to.</div>
+          </div>
+          <div class="finding-card" style="margin-bottom:6px;">
+            <div class="finding-head"><div class="finding-icon" style="background:var(--rust)"></div><div class="finding-title">Wrong service area — shows Fort McCoy</div></div>
+            <div class="finding-body">The "Areas served" field shows Fort McCoy and nearby areas. The team primarily serves Dunnellon, Rainbow River, Ocala, and surrounding Marion and Citrus County communities. This is actively hurting local search ranking.</div>
+          </div>
+          <div class="finding-card">
+            <div class="finding-head"><div class="finding-icon" style="background:var(--green)"></div><div class="finding-title">97 reviews at 5.0 — strong asset</div></div>
+            <div class="finding-body">The 97 reviews here are likely from early in the team's history when reviews defaulted to Julie's personal profile. This is the stronger of the two profiles and needs to be claimed and brought under active management immediately.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+        <div style="background:var(--sand);padding:10px 16px;border-bottom:1px solid var(--border);">
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;">Profile 2 — Team (Business)</div>
+          <div style="font-size:14px;font-weight:500;color:var(--text);">Rainbow River Team, Keller Williams (KW) Cornerstone, Dunnellon</div>
+        </div>
+        <div style="padding:14px 16px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+            <div style="background:var(--sand);border-radius:6px;padding:8px 10px;">
+              <div style="font-size:1.2rem;font-weight:600;color:var(--rust);">1</div>
+              <div style="font-size:10px;color:var(--muted);">Google review</div>
+            </div>
+            <div style="background:var(--sand);border-radius:6px;padding:8px 10px;">
+              <div style="font-size:1.2rem;font-weight:600;color:var(--text);">5.0 ★</div>
+              <div style="font-size:10px;color:var(--muted);">Rating</div>
+            </div>
+            <div style="background:var(--sand);border-radius:6px;padding:8px 10px;">
+              <div style="font-size:1.2rem;font-weight:600;color:var(--text);">✓</div>
+              <div style="font-size:10px;color:var(--muted);">Appears claimed</div>
+            </div>
+            <div style="background:var(--sand);border-radius:6px;padding:8px 10px;">
+              <div style="font-size:1.2rem;font-weight:600;color:var(--text);">30+</div>
+              <div style="font-size:10px;color:var(--muted);">Photos</div>
+            </div>
+          </div>
+          <div class="finding-card" style="margin-bottom:6px;">
+            <div class="finding-head"><div class="finding-icon" style="background:var(--green)"></div><div class="finding-title">Correct service area — Dunnellon and nearby areas</div></div>
+            <div class="finding-body">This profile has the right geographic focus and appears to be the one Julie actively manages. The address, phone number, and hours are correct.</div>
+          </div>
+          <div class="finding-card" style="margin-bottom:6px;">
+            <div class="finding-head"><div class="finding-icon" style="background:var(--rust)"></div><div class="finding-title">Only 1 review — nearly invisible</div></div>
+            <div class="finding-body">With only 1 Google review, this profile will not rank well in local search. When a buyer searches "real estate agent Dunnellon FL," Google prioritizes profiles with more reviews and activity. One review is essentially the same as no presence.</div>
+          </div>
+          <div class="finding-card">
+            <div class="finding-head"><div class="finding-icon" style="background:var(--gold)"></div><div class="finding-title">Reviews being directed here going forward</div></div>
+            <div class="finding-body">All future review requests should point to this team profile. This is the business entity that should grow. The review link for Template 12 should come from this profile specifically.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THE PROBLEM EXPLAINED -->
+    <div class="callout warn" style="margin-bottom:1.25rem;"><strong>Why two profiles is a problem:</strong> When a potential client Googles the team and finds two profiles with different review counts, it creates confusion about which one is real. Google's algorithm also splits ranking signals between the two instead of concentrating them on one strong profile. The 97 reviews on the personal profile are doing almost no work for the team because buyers searching for "real estate agent Dunnellon" may land on a profile that looks unmanaged. This needs to be consolidated and corrected.</div>
+
+    <!-- ACTION PLAN -->
+    <div class="section-label">Action plan — in priority order</div>
+    <div style="display:grid;grid-template-columns:3fr 2fr;gap:1.25rem;">
+      <div>
+        <div class="action-card" style="margin-bottom:10px;">
+          <div class="action-head now">Step 1 — This week (urgent)</div>
+          <div class="action-body">
+            <div class="action-item"><div class="action-dot dot-red"></div><strong>Claim the personal profile (Profile 1)</strong> — click "Own this business?" and go through Google's verification process. This takes 1–7 days. Do not skip this.</div>
+            <div class="action-item"><div class="action-dot dot-red"></div><strong>Fix the service area on Profile 1</strong> — change from Fort McCoy to Dunnellon, Rainbow River, Ocala, and Marion/Citrus County areas</div>
+            <div class="action-item"><div class="action-dot dot-red"></div><strong>Decide which profile is primary</strong> — recommendation: make the team profile (Profile 2) the primary, redirect all future reviews there, and keep Profile 1 active but secondary</div>
+            <div class="action-item"><div class="action-dot dot-red"></div><strong>Get the review link for Profile 2</strong> — this goes into Template 12 and every future review request</div>
+          </div>
+        </div>
+        <div class="action-card" style="margin-bottom:10px;">
+          <div class="action-head soon">Step 2 — Within 30 days</div>
+          <div class="action-body">
+            <div class="action-item"><div class="action-dot dot-gold"></div>Respond to all reviews on both profiles — start with the most recent 10, work backward</div>
+            <div class="action-item"><div class="action-dot dot-gold"></div>Add high-quality listing and lifestyle photos to Profile 2 (minimum 15)</div>
+            <div class="action-item"><div class="action-dot dot-gold"></div>Post 1 Google Business update per week on Profile 2 — new listing, market stat, or community content</div>
+            <div class="action-item"><div class="action-dot dot-gold"></div>Activate Template 12 review request at every close — directed to Profile 2</div>
+            <div class="action-item"><div class="action-dot dot-gold"></div>Verify business hours, phone number, and website are accurate on both profiles</div>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-head later">Step 3 — Within 60 days</div>
+          <div class="action-body">
+            <div class="action-item"><div class="action-dot dot-teal"></div>Consider requesting a merge of the two profiles via Google Business Support — consolidates reviews onto one profile</div>
+            <div class="action-item"><div class="action-dot dot-teal"></div>Add service area detail pages for all 7 geographic focus areas</div>
+            <div class="action-item"><div class="action-dot dot-teal"></div>Use the Google Business Q&amp;A section to pre-answer "what areas do you cover?" and "do you do farm properties?"</div>
+            <div class="action-item"><div class="action-dot dot-teal"></div>Review Google Business Insights monthly — track search impressions, profile views, and call clicks</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;">
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Review response template</div>
+          <div style="background:var(--sand);border-radius:8px;padding:12px;font-size:12.5px;color:var(--text);line-height:1.7;">Thank you so much, <span style="background:var(--teal-lt);color:var(--teal);border-radius:3px;padding:1px 4px;font-size:11px;">[Name]</span>! It was truly a pleasure working with you. We're so happy we could help you find your perfect home in the area — that's exactly why we do what we do. Wishing you many happy memories in your new home! — The Rainbow River Team</div>
+        </div>
+
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;">
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Review count goal — Profile 2</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">
+            <div><div style="font-size:1.2rem;font-weight:600;color:var(--rust);">1</div><div style="font-size:10px;color:var(--muted);">Today</div></div>
+            <div><div style="font-size:1.2rem;font-weight:600;color:var(--gold);">25+</div><div style="font-size:10px;color:var(--muted);">Day 30</div></div>
+            <div><div style="font-size:1.2rem;font-weight:600;color:var(--green);">75+</div><div style="font-size:10px;color:var(--muted);">Day 90</div></div>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5;">Achievable with Template 12 sent at every close. At 3–5 closings per month, 75 reviews in 90 days is realistic.</div>
+        </div>
+
+        <div style="background:var(--rust-lt);border:1px solid rgba(192,71,43,0.2);border-radius:12px;padding:14px 16px;">
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--rust);margin-bottom:6px;">Don't do this</div>
+          <div style="font-size:12.5px;color:var(--text);line-height:1.65;">Do not delete either profile. Google profiles with reviews cannot be cleanly deleted without losing the reviews. Ask Google Business Support about a merge — do not attempt to do it manually.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ CONTENT STRATEGY ══ -->
+  <div id="panel-strategy" class="panel">
+
+    <div class="callout"><strong>The content shift.</strong> Stop posting about real estate in general. Start posting about life in Dunnellon specifically. That's the only change that matters. Anyone can post bathroom tips. Nobody else is posting about the Rainbow River the way the team should be.</div>
+
+    <div class="section-label">Content mix — 6 pillars</div>
+    <div class="content-grid">
+      <div class="content-card">
+        <div class="content-type ct-lifestyle">Lifestyle</div>
+        <div class="content-name">Rainbow River &amp; Dunnellon Life</div>
+        <div class="content-desc">Photos and Reels of the river, local businesses, community events, nature, sunsets. No selling. Just showing what it's like to live here. This is what stops the scroll.</div>
+        <span class="content-freq freq-high">2x per week</span>
+      </div>
+      <div class="content-card">
+        <div class="content-type ct-listing">Listings</div>
+        <div class="content-name">New Listings &amp; Just Sold</div>
+        <div class="content-desc">Every new listing gets a launch post. Every closed deal gets a just-sold. Use the Canva templates for consistency. Include the story — not just the specs.</div>
+        <span class="content-freq freq-high">As they happen</span>
+      </div>
+      <div class="content-card">
+        <div class="content-type ct-social">Social Proof</div>
+        <div class="content-name">Client Reviews &amp; Stories</div>
+        <div class="content-desc">Pull quotes from Google or Birdeye reviews. Feature them with a photo. "Here's what the Johnsons said after we found them their farm property." Trust-building content that converts.</div>
+        <span class="content-freq freq-med">1x per week</span>
+      </div>
+      <div class="content-card">
+        <div class="content-type ct-market">Market</div>
+        <div class="content-name">Local Market Updates</div>
+        <div class="content-desc">Monthly market snapshot — homes sold, average price, days on market. Positions Julie as the local expert. Share to Google Business and Facebook primarily.</div>
+        <span class="content-freq freq-low">1x per month</span>
+      </div>
+      <div class="content-card">
+        <div class="content-type ct-listing">Educational</div>
+        <div class="content-name">Buyer &amp; Seller Tips</div>
+        <div class="content-desc">Local-specific tips only. "3 things to know about buying on the Rainbow River." "What farm buyers in Marion County need to check before closing." Local context makes these shareable.</div>
+        <span class="content-freq freq-med">1–2x per month</span>
+      </div>
+      <div class="content-card">
+        <div class="content-type ct-social">Community</div>
+        <div class="content-name">Local Events &amp; News</div>
+        <div class="content-desc">Dunnellon festivals, river events, school news, local business spotlights. Shows the team as community members, not just salespeople. Highly shareable by locals.</div>
+        <span class="content-freq freq-low">As relevant</span>
+      </div>
+    </div>
+
+    <div class="section-label">Local hashtag strategy</div>
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:1.25rem;">
+      <div style="font-size:12.5px;color:var(--slate);line-height:1.8;margin-bottom:12px;">Use 10–15 hashtags per Instagram post. Mix of high-volume, medium-volume, and hyper-local. These reach buyers actively searching for this area.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+        <div>
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--teal);margin-bottom:8px;">Hyper-local (always use)</div>
+          <div style="font-size:12.5px;color:var(--text);line-height:2;">#DunnellonFL<br>#RainbowRiver<br>#RainbowRiverFL<br>#DunnellonRealEstate<br>#RainbowRiverProperties<br>#OcalaFL<br>#MarionCountyFL</div>
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--info);margin-bottom:8px;">Florida market (mix in)</div>
+          <div style="font-size:12.5px;color:var(--text);line-height:2;">#FloridaRealEstate<br>#FloridaHomes<br>#FloridaLiving<br>#FloridaFarmLife<br>#RiverFrontProperty<br>#FloridaWaterfront<br>#MovingToFlorida</div>
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;">Lifestyle (for river/nature posts)</div>
+          <div style="font-size:12.5px;color:var(--text);line-height:2;">#FloridaSprings<br>#NaturalFlorida<br>#RealFlorida<br>#FloridalLife<br>#SpringFed<br>#OutdoorFlorida<br>#FloridaNature</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warn"><strong>What to stop doing:</strong> Generic national real estate tips ("buyers notice curb appeal," "staging matters," "now is a great time to buy"). This content is available from ten thousand other accounts. It gives no reason to follow the Rainbow River Team specifically and does nothing for local search visibility.</div>
+
+  </div>
+
+  <!-- ══ CALENDAR ══ -->
+  <div id="panel-calendar" class="panel">
+
+    <div class="callout"><strong>Sample 4-week posting calendar.</strong> Three posts per week across Instagram and Facebook. Simple enough to maintain without a dedicated social media manager. Batch content creation on Tuesday/Thursday film days.</div>
+
+    <div class="section-label">Week 1</div>
+    <div class="cal-grid">
+      <div class="cal-day"><div class="cal-day-name">Mon</div><div class="cal-post lifestyle">Rainbow River lifestyle photo + caption</div></div>
+      <div class="cal-day"><div class="cal-day-name">Tue</div><div class="cal-off">—</div></div>
+      <div class="cal-day"><div class="cal-day-name">Wed</div><div class="cal-post listing">New listing or just sold post</div></div>
+      <div class="cal-day"><div class="cal-day-name">Thu</div><div class="cal-off">—</div></div>
+      <div class="cal-day"><div class="cal-day-name">Fri</div><div class="cal-post review">Client review highlight</div></div>
+      <div class="cal-day"><div class="cal-day-name">Sat</div><div class="cal-off">—</div></div>
+      <div class="cal-day"><div class="cal-day-name">Sun</div><div class="cal-off">—</div></div>
+    </div>
+
+    <div class="section-label">Week 2</div>
+    <div class="cal-grid">
+      <div class="cal-day"><div class="cal-day-name">Mon</div><div class="cal-post tip">Local buyer or seller tip</div></div>
+      <div class="cal-day"><div class="cal-day-name">Tue</div><div class="cal-off">—</div></div>
+      <div class="cal-day"><div class="cal-day-name">Wed</div><div class="cal-post listing">New listing or just sold post</div></div>
+      <div class="cal-day"><div class="cal-day-name">Thu</div><div class="cal-off">—</div></div>
+      <div class="cal-day"><div class="cal-day-name">Fri</div><div class="cal-post lifestyle">Dunnellon community or local event</div></div>
+      <div class="cal-day"><div class="cal-day-name">Sat</div><div class="cal-off">—</div></div>
+      <div class="cal-day"><div class="cal-day-name">Sun</div><div class="cal-off">—</div></div>
+    </div>
+
+    <div class="section-label">Week 3</div>
+    <div class="cal-grid">
+      <div class="cal-day"><div class="cal-day-name">Mon</div><div class="cal-post lifestyle">River or nature Reel (short video)</div></div>
+      <div class="cal-day"><div class="cal-day-name">Tue</div><div class="cal-off">—</div></div>
+      <div class="cal-day"><div class="cal-day-name">Wed</div><div class="cal-post listing">New listing or just sold post</div></div>
+      <div class="cal-day"><div class="cal-day-name">Thu</div><div class="cal-off">—</div></div>
+      <div class="cal-day"><div class="cal-day-name">Fri</div><div class="cal-post review">Client review highlight</div></div>
+      <div class="cal-day"><div class="cal-day-name">Sat</div><div class="cal-off">—</div></div>
+      <div class="cal-day"><div class="cal-day-name">Sun</div><div class="cal-off">—</div></div>
+    </div>
+
+    <div class="section-label">Week 4 — Market month</div>
+    <div class="cal-grid">
+      <div class="cal-day"><div class="cal-day-name">Mon</div><div class="cal-post market">Monthly market snapshot</div></div>
+      <div class="cal-day"><div class="cal-day-name">Tue</div><div class="cal-off">—</div></div>
+      <div class="cal-day"><div class="cal-day-name">Wed</div><div class="cal-post listing">New listing or just sold post</div></div>
+      <div class="cal-day"><div class="cal-day-name">Thu</div><div class="cal-off">—</div></div>
+      <div class="cal-day"><div class="cal-day-name">Fri</div><div class="cal-post lifestyle">Rainbow River lifestyle photo</div></div>
+      <div class="cal-day"><div class="cal-day-name">Sat</div><div class="cal-off">—</div></div>
+      <div class="cal-day"><div class="cal-day-name">Sun</div><div class="cal-off">—</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:1.25rem;">
+      <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--slate);"><div style="width:12px;height:12px;border-radius:3px;background:var(--teal-lt);flex-shrink:0;"></div>Lifestyle / local</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--slate);"><div style="width:12px;height:12px;border-radius:3px;background:var(--info-lt);flex-shrink:0;"></div>Listing / sold</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--slate);"><div style="width:12px;height:12px;border-radius:3px;background:var(--gold-lt);flex-shrink:0;"></div>Tip / educational</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--slate);"><div style="width:12px;height:12px;border-radius:3px;background:var(--green-lt);flex-shrink:0;"></div>Review / social proof</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--slate);"><div style="width:12px;height:12px;border-radius:3px;background:var(--rust-lt);flex-shrink:0;"></div>Market data</div>
+    </div>
+
+    <div class="callout"><strong>Brie's note on filming:</strong> Monday content can be batched on Tuesday or Thursday film days — shoot 2–4 lifestyle clips and photos in one location-efficient session, then schedule them through the month using Meta Business Suite. No extra trips, no daily scramble.</div>
+
+  </div>
+
+  <div class="page-footer">
+    Rainbow River Team · Social Media Audit · March 2026 &nbsp;·&nbsp; Prepared by <strong>Brie Edwards</strong> · Marketing &amp; AI Consultant · Confidential
+  </div>
+
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

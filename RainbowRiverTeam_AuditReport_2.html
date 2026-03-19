@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rainbow River Team — Digital Audit Report</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal:    #0D7C66;
+    --teal-lt: #E8F5F2;
+    --teal-md: #1A9B80;
+    --navy:    #1A2640;
+    --navy-lt: #2C3E5A;
+    --sand:    #F7F3EE;
+    --cream:   #FDFBF8;
+    --rust:    #C0472B;
+    --rust-lt: #FBF0ED;
+    --gold:    #C89840;
+    --gold-lt: #FBF6ED;
+    --slate:   #64748B;
+    --muted:   #94A3B8;
+    --border:  #E2E8F0;
+    --white:   #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sand);
+    color: var(--navy);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── SLIDE SHELL ── */
+  .deck { max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .slide {
+    background: var(--white);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 2px 24px rgba(26,38,64,0.08), 0 1px 4px rgba(26,38,64,0.04);
+    page-break-inside: avoid;
+  }
+
+  /* ── COVER SLIDE ── */
+  .slide-cover {
+    background: var(--navy);
+    color: var(--white);
+    padding: 3.5rem 3.5rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+    align-items: end;
+    min-height: 280px;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide-cover::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 340px; height: 340px;
+    border-radius: 50%;
+    background: var(--teal);
+    opacity: 0.12;
+  }
+  .slide-cover::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 200px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0.10;
+  }
+  .cover-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal-md);
+    margin-bottom: 0.75rem;
+  }
+  .cover-title {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 2.8rem;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+  .cover-subtitle {
+    font-size: 1.05rem;
+    color: rgba(255,255,255,0.6);
+    font-weight: 300;
+  }
+  .cover-meta {
+    text-align: right;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.8;
+    flex-shrink: 0;
+  }
+  .cover-meta strong { color: rgba(255,255,255,0.7); display: block; font-size: 13px; margin-bottom: 4px; }
+
+  /* ── SECTION HEADER SLIDES ── */
+  .slide-section {
+    background: var(--teal);
+    color: var(--white);
+    padding: 2.25rem 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 110px;
+  }
+  .section-num {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 3.5rem;
+    opacity: 0.2;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 0.3rem;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.7rem;
+  }
+
+  /* ── CONTENT AREA ── */
+  .slide-body { padding: 2.25rem 2.75rem; }
+  .slide-body.tight { padding: 1.75rem 2.75rem; }
+
+  .slide-title {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.5rem;
+    margin-bottom: 0.3rem;
+    color: var(--navy);
+  }
+  .slide-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    font-weight: 400;
+  }
+
+  /* ── SCORE CARD ROW ── */
+  .score-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .score-card {
+    border-radius: 10px;
+    padding: 1.1rem 1rem;
+    text-align: center;
+  }
+  .score-card.red    { background: var(--rust-lt); }
+  .score-card.amber  { background: var(--gold-lt); }
+  .score-card.green  { background: var(--teal-lt); }
+  .score-card.navy   { background: #EEF0F4; }
+  .score-num {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 2.4rem;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+  .score-card.red   .score-num { color: var(--rust); }
+  .score-card.amber .score-num { color: var(--gold); }
+  .score-card.green .score-num { color: var(--teal); }
+  .score-card.navy  .score-num { color: var(--navy); }
+  .score-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--slate); }
+
+  /* ── AUDIT TABLE ── */
+  .audit-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .audit-table thead tr { border-bottom: 2px solid var(--navy); }
+  .audit-table th {
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--slate);
+  }
+  .audit-table td { padding: 0.75rem 0.8rem; vertical-align: top; border-bottom: 1px solid var(--border); }
+  .audit-table tr:last-child td { border-bottom: none; }
+  .audit-table tr:hover td { background: var(--sand); }
+
+  /* ── STATUS PILL ── */
+  .pill {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .pill-red    { background: var(--rust-lt);  color: var(--rust); }
+  .pill-amber  { background: var(--gold-lt);  color: #A07820; }
+  .pill-green  { background: var(--teal-lt);  color: var(--teal); }
+  .pill-navy   { background: #EEF0F4;          color: var(--navy-lt); }
+
+  /* ── TWO COLUMN LAYOUT ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .two-col-asym { display: grid; grid-template-columns: 3fr 2fr; gap: 1.5rem; }
+
+  /* ── FINDING CARDS ── */
+  .finding-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .finding {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.9rem;
+    align-items: start;
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .finding-icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .finding-icon.red   { background: var(--rust-lt); color: var(--rust); }
+  .finding-icon.amber { background: var(--gold-lt); color: var(--gold); }
+  .finding-icon.green { background: var(--teal-lt); color: var(--teal); }
+  .finding-head { font-weight: 500; font-size: 13.5px; margin-bottom: 2px; }
+  .finding-desc { font-size: 12.5px; color: var(--slate); line-height: 1.5; }
+
+  /* ── OPP CARDS ── */
+  .opp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .opp-card {
+    border-radius: 10px;
+    padding: 1.1rem 1.1rem 1rem;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .opp-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+  }
+  .opp-card.priority::before { background: var(--rust); }
+  .opp-card.high::before     { background: var(--gold); }
+  .opp-card.medium::before   { background: var(--teal); }
+  .opp-tag {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; margin-bottom: 0.4rem;
+  }
+  .opp-card.priority .opp-tag { color: var(--rust); }
+  .opp-card.high .opp-tag     { color: var(--gold); }
+  .opp-card.medium .opp-tag   { color: var(--teal); }
+  .opp-name { font-weight: 600; font-size: 13.5px; margin-bottom: 0.3rem; }
+  .opp-desc { font-size: 12.5px; color: var(--slate); line-height: 1.5; }
+  .opp-tools { margin-top: 0.5rem; }
+  .opp-tool-tag {
+    display: inline-block;
+    font-size: 10.5px; background: var(--sand);
+    color: var(--slate); border-radius: 4px;
+    padding: 2px 7px; margin: 2px 2px 0 0;
+  }
+
+  /* ── ROADMAP ── */
+  .roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .roadmap-col { }
+  .roadmap-header {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 0.5rem 0; margin-bottom: 0.75rem;
+    border-bottom: 2px solid var(--border);
+  }
+  .roadmap-col:nth-child(1) .roadmap-header { color: var(--rust); border-color: var(--rust); }
+  .roadmap-col:nth-child(2) .roadmap-header { color: var(--gold); border-color: var(--gold); }
+  .roadmap-col:nth-child(3) .roadmap-header { color: var(--teal); border-color: var(--teal); }
+  .roadmap-item {
+    font-size: 13px; padding: 0.55rem 0.7rem;
+    border-radius: 6px; margin-bottom: 0.4rem;
+    line-height: 1.4; color: var(--navy);
+    border: 1px solid var(--border);
+    background: var(--white);
+  }
+  .roadmap-item span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── TECH STACK ── */
+  .tech-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .tech-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1rem 0.9rem;
+  }
+  .tech-cat { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.35rem; }
+  .tech-name { font-weight: 600; font-size: 14px; margin-bottom: 0.25rem; }
+  .tech-desc { font-size: 12px; color: var(--slate); line-height: 1.5; }
+  .tech-status { margin-top: 0.5rem; }
+
+  /* ── FOOTER BAR ── */
+  .slide-footer {
+    border-top: 1px solid var(--border);
+    padding: 0.6rem 2.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--sand);
+  }
+
+  /* ── CALL-OUT BOX ── */
+  .callout {
+    border-left: 3px solid var(--teal);
+    background: var(--teal-lt);
+    padding: 0.9rem 1.1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    color: var(--navy);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+  .callout strong { color: var(--teal); }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
+
+  /* ── CLOSING ── */
+  .slide-closing {
+    background: var(--navy);
+    color: var(--white);
+    padding: 3rem 3.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    min-height: 200px;
+  }
+  .closing-title {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+  }
+  .closing-sub { color: rgba(255,255,255,0.55); font-size: 14px; line-height: 1.7; }
+  .next-step {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    margin-bottom: 0.6rem;
+    font-size: 13.5px;
+  }
+  .next-step strong { display: block; color: var(--teal-md); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 3px; }
+
+  @media print {
+    body { background: white; }
+    .deck { padding: 0; }
+    .slide { box-shadow: none; margin-bottom: 0; border-radius: 0; page-break-after: always; }
+    .slide-cover, .slide-section { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- ══ CONSULTANT COVER ══ -->
+  <div class="slide" style="margin-bottom: 1.5rem;">
+    <div style="background: var(--cream); padding: 1.5rem 3.5rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border);">
+      <div>
+        <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px;">Prepared by</div>
+        <div style="font-family: 'DM Serif Display', Georgia, serif; font-size: 1.4rem; color: var(--navy); margin-bottom: 2px;">Brie Edwards</div>
+        <div style="font-size: 13px; color: var(--slate);">Marketing & AI Consultant · Ocala, FL</div>
+      </div>
+      <div style="text-align: right; font-size: 12.5px; color: var(--slate); line-height: 2;">
+        <div><strong style="color: var(--navy);">Prepared for</strong></div>
+        <div>Julie Beck · Rainbow River Team</div>
+        <div>KW Cornerstone · Dunnellon, FL</div>
+        <div style="margin-top: 6px;"><strong style="color: var(--navy);">Date</strong></div>
+        <div>March 2026</div>
+      </div>
+    </div>
+    <div style="padding: 1rem 3.5rem; background: var(--white); display: flex; align-items: center; justify-content: space-between;">
+      <div style="font-size: 12.5px; color: var(--muted); line-height: 1.6; max-width: 560px;">This report is confidential and prepared exclusively for the Rainbow River Team. It covers your current digital presence, platform assessment, identified gaps, and a prioritized 90-day action plan.</div>
+      <div style="display: flex; gap: 1.5rem; flex-shrink: 0;">
+        <div style="text-align: center;">
+          <div style="font-family: 'DM Serif Display', serif; font-size: 1.6rem; color: var(--teal);">9</div>
+          <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);">Slides</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-family: 'DM Serif Display', serif; font-size: 1.6rem; color: var(--teal);">4</div>
+          <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);">Focus areas</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-family: 'DM Serif Display', serif; font-size: 1.6rem; color: var(--teal);">90</div>
+          <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);">Day plan</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 1: COVER ══ -->
+  <div class="slide">
+    <div class="slide-cover">
+      <div>
+        <div class="cover-eyebrow">Digital Operations Audit · March 2026</div>
+        <div class="cover-title">Rainbow River Team</div>
+        <div class="cover-subtitle">Keller Williams Cornerstone · Dunnellon, FL</div>
+      </div>
+      <div class="cover-meta">
+        <strong>Prepared for</strong>
+        Julie Beck & Team<br><br>
+        <strong>Scope</strong>
+        CRM · Social · Website · SEO<br>
+        Automation · Workflow
+      </div>
+    </div>
+    <div style="padding: 1.2rem 3.5rem; background: var(--teal); display: flex; gap: 3rem;">
+      <div style="color: white;">
+        <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.65; margin-bottom: 3px;">Team Lead</div>
+        <div style="font-size: 14px; font-weight: 500;">Julie Beck</div>
+      </div>
+      <div style="color: white;">
+        <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.65; margin-bottom: 3px;">Brokerage</div>
+        <div style="font-size: 14px; font-weight: 500;">KW Cornerstone</div>
+      </div>
+      <div style="color: white;">
+        <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.65; margin-bottom: 3px;">Market</div>
+        <div style="font-size: 14px; font-weight: 500;">Dunnellon / Marion & Citrus Counties</div>
+      </div>
+      <div style="color: white;">
+        <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.65; margin-bottom: 3px;">Specialty</div>
+        <div style="font-size: 14px; font-weight: 500;">Riverfront · Farm Properties · Residential</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 2: EXECUTIVE SUMMARY ══ -->
+  <div class="slide">
+    <div class="slide-body">
+      <div class="slide-title">Executive Summary</div>
+      <div class="slide-subtitle">What we found and what it means</div>
+
+      <div class="score-grid">
+        <div class="score-card green">
+          <div class="score-num">5.0★</div>
+          <div class="score-label">Review Rating</div>
+        </div>
+        <div class="score-card green">
+          <div class="score-num">395</div>
+          <div class="score-label">Total Reviews</div>
+        </div>
+        <div class="score-card amber">
+          <div class="score-num">526</div>
+          <div class="score-label">FB Followers</div>
+        </div>
+        <div class="score-card red">
+          <div class="score-num">6</div>
+          <div class="score-label">Critical Gaps Found</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Bottom line:</strong> The Rainbow River Team has an exceptional offline reputation — 5-star reviews across hundreds of clients, strong local recognition, and an A-rated listing in Dunnellon's competitive market. But that reputation is not being amplified digitally. Their social presence is scattered, their tech stack is under-utilized, and there is no systematic process for lead nurture, content, or review collection. The opportunity here is significant.
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); margin-bottom: 0.6rem;">What's Working</div>
+          <div class="finding-list">
+            <div class="finding">
+              <div class="finding-icon green">✓</div>
+              <div><div class="finding-head">Dominant local reputation</div><div class="finding-desc">395 reviews at 5.0 stars — #1–2 on Yelp in Dunnellon. Clients consistently praise responsiveness and communication.</div></div>
+            </div>
+            <div class="finding">
+              <div class="finding-icon green">✓</div>
+              <div><div class="finding-head">Market coverage</div><div class="finding-desc">7 defined geographic focus areas across Marion and Citrus counties. Excellent regional positioning.</div></div>
+            </div>
+            <div class="finding">
+              <div class="finding-icon green">✓</div>
+              <div><div class="finding-head">KW Command included</div><div class="finding-desc">Team has access to a full-featured CRM + marketing platform with SmartPlans, campaigns, and listing tools.</div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rust); margin-bottom: 0.6rem;">Where the Gaps Are</div>
+          <div class="finding-list">
+            <div class="finding">
+              <div class="finding-icon red">!</div>
+              <div><div class="finding-head">No systematic lead nurture</div><div class="finding-desc">No visible drip sequences, SmartPlans, or automated follow-up workflow in place.</div></div>
+            </div>
+            <div class="finding">
+              <div class="finding-icon red">!</div>
+              <div><div class="finding-head">Reputation not amplified</div><div class="finding-desc">395 reviews exist but no active cross-posting strategy, collection automation, or Birdeye claim.</div></div>
+            </div>
+            <div class="finding">
+              <div class="finding-icon red">!</div>
+              <div><div class="finding-head">Social is inconsistent</div><div class="finding-desc">Instagram (@rainbowriverteam) has 365 posts but only 452 followers — effort without strategy. Facebook low engagement. X dormant. No content calendar across any platform.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Rainbow River Team — Digital Audit 2026</span><span>Slide 2 of 9</span></div>
+  </div>
+
+  <!-- ══ SECTION 1 ══ -->
+  <div class="slide">
+    <div class="slide-section">
+      <div class="section-num">01</div>
+      <div>
+        <div class="section-label">Section One</div>
+        <div class="section-title">CRM & Lead Workflow</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 3: CRM AUDIT ══ -->
+  <div class="slide">
+    <div class="slide-body">
+      <div class="slide-title">CRM & Lead Flow Audit</div>
+      <div class="slide-subtitle">KW Command + Brivity IDX — what's available vs. what's being used</div>
+
+      <div class="tech-grid" style="margin-bottom: 1.5rem;">
+        <div class="tech-card">
+          <div class="tech-cat">Primary CRM</div>
+          <div class="tech-name">KW Command</div>
+          <div class="tech-desc">Full-featured CRM included with KW membership. Contacts, SmartPlans, Campaigns, Opportunities pipeline, transaction management.</div>
+          <div class="tech-status"><span class="pill pill-amber">Likely underutilized</span></div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-cat">Website / IDX</div>
+          <div class="tech-name">Brivity IDX</div>
+          <div class="tech-desc">KW Marketplace partner platform. Lead capture, forced registration, home valuation tool, market reports, listing alerts.</div>
+          <div class="tech-status"><span class="pill pill-amber">Basic use only</span></div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-cat">New in 2025–26</div>
+          <div class="tech-name">Command Integrations</div>
+          <div class="tech-desc">Canva (Q3 2025), RemyAI, Google Gemini, BrokerBot, Fello, Rejig.ai, CloudCMA now integrated via open API.</div>
+          <div class="tech-status"><span class="pill pill-navy">Likely unused</span></div>
+        </div>
+      </div>
+
+      <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--slate); margin-bottom: 0.75rem;">Lead Lifecycle Gaps — Current State</div>
+      <table class="audit-table">
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th>Current Status</th>
+            <th>What's Missing</th>
+            <th>Priority</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Lead Capture</strong></td>
+            <td>Brivity IDX forced registration, home value tool</td>
+            <td>No paid lead sources visible; unclear if leads flow to Command</td>
+            <td><span class="pill pill-amber">Medium</span></td>
+          </tr>
+          <tr>
+            <td><strong>Speed to Lead</strong></td>
+            <td>Manual — team notified of inquiry</td>
+            <td>No automated instant response (text/email) within 5 min</td>
+            <td><span class="pill pill-red">High</span></td>
+          </tr>
+          <tr>
+            <td><strong>Nurture Sequences</strong></td>
+            <td>Not visible externally</td>
+            <td>No SmartPlans or drip sequences confirmed active</td>
+            <td><span class="pill pill-red">High</span></td>
+          </tr>
+          <tr>
+            <td><strong>Pipeline Tracking</strong></td>
+            <td>Unknown</td>
+            <td>No clear Opportunities pipeline stages confirmed</td>
+            <td><span class="pill pill-amber">Medium</span></td>
+          </tr>
+          <tr>
+            <td><strong>Past Client Re-engagement</strong></td>
+            <td>Not visible</td>
+            <td>No market report cadence or referral ask automation</td>
+            <td><span class="pill pill-red">High</span></td>
+          </tr>
+          <tr>
+            <td><strong>Transaction Coordination</strong></td>
+            <td>Unknown</td>
+            <td>No published SOP or checklist workflow evident</td>
+            <td><span class="pill pill-amber">Medium</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-footer"><span>Rainbow River Team — Digital Audit 2026</span><span>Slide 3 of 9</span></div>
+  </div>
+
+  <!-- ══ SECTION 2 ══ -->
+  <div class="slide">
+    <div class="slide-section">
+      <div class="section-num">02</div>
+      <div>
+        <div class="section-label">Section Two</div>
+        <div class="section-title">Website & SEO</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 4: WEBSITE ══ -->
+  <div class="slide">
+    <div class="slide-body">
+      <div class="slide-title">Website & SEO Audit</div>
+      <div class="slide-subtitle">rainbowriverproperties.com — built on Brivity IDX</div>
+
+      <div class="two-col-asym">
+        <div>
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--slate); margin-bottom: 0.75rem;">Platform Assessment</div>
+          <div class="finding-list">
+            <div class="finding">
+              <div class="finding-icon green">✓</div>
+              <div><div class="finding-head">Live MLS search with 7 area pages</div><div class="finding-desc">Dunnellon, Ocala, Citrus Springs, Crystal River, Morriston, Inverness, and Belleview markets are all searchable.</div></div>
+            </div>
+            <div class="finding">
+              <div class="finding-icon green">✓</div>
+              <div><div class="finding-head">Home valuation tool present</div><div class="finding-desc">Critical seller lead capture — the most important conversion tool for listing-focused teams.</div></div>
+            </div>
+            <div class="finding">
+              <div class="finding-icon green">✓</div>
+              <div><div class="finding-head">Financing and buyer/seller pages</div><div class="finding-desc">Basic educational content exists for both sides of a transaction.</div></div>
+            </div>
+            <div class="finding">
+              <div class="finding-icon amber">⚠</div>
+              <div><div class="finding-head">SEO performance likely low</div><div class="finding-desc">Independent research shows top Brivity sites average only ~1,000 monthly organic visits via SEMRush. No blog or local content strategy evident.</div></div>
+            </div>
+            <div class="finding">
+              <div class="finding-icon amber">⚠</div>
+              <div><div class="finding-head">No hyper-local content</div><div class="finding-desc">No neighborhood guides, market reports, Rainbow River lifestyle content, or blog visible. This is a major SEO gap for long-tail local searches.</div></div>
+            </div>
+            <div class="finding">
+              <div class="finding-icon red">!</div>
+              <div><div class="finding-head">Platform ceiling on customization</div><div class="finding-desc">Brivity is a KW marketplace partner with limited SEO customization vs. WordPress or Sierra Interactive.</div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--slate); margin-bottom: 0.75rem;">SEO Score by Area</div>
+          <table class="audit-table" style="font-size: 12.5px;">
+            <thead><tr><th>SEO Element</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>IDX property pages</td><td><span class="pill pill-green">Present</span></td></tr>
+              <tr><td>Area-specific pages</td><td><span class="pill pill-green">7 pages</span></td></tr>
+              <tr><td>Home valuation page</td><td><span class="pill pill-green">Present</span></td></tr>
+              <tr><td>Blog / content</td><td><span class="pill pill-red">None</span></td></tr>
+              <tr><td>Neighborhood guides</td><td><span class="pill pill-red">None</span></td></tr>
+              <tr><td>Market reports</td><td><span class="pill pill-red">None</span></td></tr>
+              <tr><td>Schema markup</td><td><span class="pill pill-amber">Unknown</span></td></tr>
+              <tr><td>Page speed</td><td><span class="pill pill-amber">Unknown</span></td></tr>
+              <tr><td>Google Business Profile</td><td><span class="pill pill-amber">Needs audit</span></td></tr>
+            </tbody>
+          </table>
+          <div class="callout" style="margin-top: 1rem; margin-bottom: 0;">
+            <strong>Key insight:</strong> The Rainbow River area is visually stunning and highly searchable. "Homes on Rainbow River FL," "waterfront property Dunnellon," and "farm property Ocala area" are high-intent searches with low local competition — ideal for content.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Rainbow River Team — Digital Audit 2026</span><span>Slide 4 of 9</span></div>
+  </div>
+
+  <!-- ══ SECTION 3 ══ -->
+  <div class="slide">
+    <div class="slide-section">
+      <div class="section-num">03</div>
+      <div>
+        <div class="section-label">Section Three</div>
+        <div class="section-title">Social Media & Content</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 5: SOCIAL ══ -->
+  <div class="slide">
+    <div class="slide-body">
+      <div class="slide-title">Social Media Audit</div>
+      <div class="slide-subtitle">Platform-by-platform assessment — presence, activity, and engagement</div>
+
+      <table class="audit-table" style="margin-bottom: 1.5rem;">
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th>Handle</th>
+            <th>Followers</th>
+            <th>Activity</th>
+            <th>Content Type</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Facebook</strong></td>
+            <td>@RainbowRiverTeamKW</td>
+            <td>526 likes</td>
+            <td><span class="pill pill-amber">Low</span></td>
+            <td>Generic home tips (bathroom design, buyer advice). Infrequent.</td>
+            <td><span class="pill pill-amber">C+</span></td>
+          </tr>
+          <tr>
+            <td><strong>Instagram</strong></td>
+            <td>@rainbowriverteam</td>
+            <td>452 followers · 365 posts</td>
+            <td><span class="pill pill-amber">Low growth</span></td>
+            <td>Active but 1.24 followers per post — content strategy needs overhaul. No Reels. Generic content.</td>
+            <td><span class="pill pill-amber">C</span></td>
+          </tr>
+          <tr>
+            <td><strong>X / Twitter</strong></td>
+            <td>@RainbowRiverJB</td>
+            <td>Unknown</td>
+            <td><span class="pill pill-red">Dormant</span></td>
+            <td>No posts visible. Bio only.</td>
+            <td><span class="pill pill-red">D</span></td>
+          </tr>
+          <tr>
+            <td><strong>Zillow</strong></td>
+            <td>Rainbow River Team</td>
+            <td>—</td>
+            <td><span class="pill pill-green">Active</span></td>
+            <td>Listing-generated profile. Appears in local search.</td>
+            <td><span class="pill pill-green">B+</span></td>
+          </tr>
+          <tr>
+            <td><strong>Birdeye</strong></td>
+            <td>Julie Beck / RRT</td>
+            <td>395 reviews (aggregated)</td>
+            <td><span class="pill pill-red">Unclaimed</span></td>
+            <td>Aggregates reviews across all platforms. Unclaimed — free to claim. Worth doing for single-dashboard review monitoring.</td>
+            <td><span class="pill pill-red">F</span></td>
+          </tr>
+          <tr>
+            <td><strong>Yelp</strong></td>
+            <td>Julie Beck — RR Team</td>
+            <td>—</td>
+            <td><span class="pill pill-green">Active</span></td>
+            <td>Ranked #1–2 in Dunnellon. Reviews present.</td>
+            <td><span class="pill pill-green">A</span></td>
+          </tr>
+          <tr>
+            <td><strong>Google Business (Personal)</strong></td>
+            <td>Julie Beck, RRT, KW Cornerstone</td>
+            <td>97 reviews · 5.0★</td>
+            <td><span class="pill pill-red">Likely unclaimed</span></td>
+            <td>Shows "Own this business?" — wrong service area (Fort McCoy). Needs to be claimed and corrected immediately.</td>
+            <td><span class="pill pill-red">D</span></td>
+          </tr>
+          <tr>
+            <td><strong>Google Business (Team)</strong></td>
+            <td>Rainbow River Team, KW Cornerstone</td>
+            <td>1 review · 5.0★</td>
+            <td><span class="pill pill-amber">Active — low reviews</span></td>
+            <td>Correct profile, correct area. Only 1 Google review. All future review requests should point here.</td>
+            <td><span class="pill pill-amber">C</span></td>
+          </tr>
+          <tr>
+            <td><strong>YouTube / TikTok</strong></td>
+            <td>—</td>
+            <td>—</td>
+            <td><span class="pill pill-red">None found</span></td>
+            <td>No video presence. Major gap for local real estate.</td>
+            <td><span class="pill pill-red">N/A</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Content gap:</strong> The team's biggest content advantage — the Rainbow River itself — is not being used. Lifestyle content (tubing, canoe launches, river access homes, sunset shots, local community) is what converts browsers into believers in a niche market like Dunnellon. There is no visible content strategy leveraging this asset.
+      </div>
+    </div>
+    <div class="slide-footer"><span>Rainbow River Team — Digital Audit 2026</span><span>Slide 5 of 9</span></div>
+  </div>
+
+  <!-- ══ SECTION 4 ══ -->
+  <div class="slide">
+    <div class="slide-section">
+      <div class="section-num">04</div>
+      <div>
+        <div class="section-label">Section Four</div>
+        <div class="section-title">Automation & Tech Stack</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 6: TECH STACK ══ -->
+  <div class="slide">
+    <div class="slide-body">
+      <div class="slide-title">Full Tech Stack Assessment</div>
+      <div class="slide-subtitle">Confirmed tools, likely tools, and recommended additions</div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+
+        <div>
+          <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); border-bottom: 2px solid var(--teal); padding-bottom: 5px; margin-bottom: 0.75rem;">Confirmed in Use</div>
+          <div class="tech-card" style="margin-bottom: 0.6rem;">
+            <div class="tech-cat">CRM</div>
+            <div class="tech-name">KW Command</div>
+            <div class="tech-desc">Contacts, campaigns, SmartPlans, opportunities, designs, listing management</div>
+          </div>
+          <div class="tech-card" style="margin-bottom: 0.6rem;">
+            <div class="tech-cat">Website + IDX</div>
+            <div class="tech-name">Brivity IDX</div>
+            <div class="tech-desc">rainbowriverproperties.com — MLS search, lead capture, home value tool</div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-cat">MLS</div>
+            <div class="tech-name">MFRMLS / RMLS</div>
+            <div class="tech-desc">Two MLS feeds (mlsId=458 and 28) visible in IDX URLs</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); border-bottom: 2px solid var(--gold); padding-bottom: 5px; margin-bottom: 0.75rem;">Available, Likely Unused</div>
+          <div class="tech-card" style="margin-bottom: 0.6rem;">
+            <div class="tech-cat">Command Feature</div>
+            <div class="tech-name">SmartPlans</div>
+            <div class="tech-desc">9 pre-built nurture sequences included. Long-term, mid-term, and active buyer/seller plans.</div>
+          </div>
+          <div class="tech-card" style="margin-bottom: 0.6rem;">
+            <div class="tech-cat">Command Feature</div>
+            <div class="tech-name">Canva Integration</div>
+            <div class="tech-desc">Released Q3 2025 — design marketing materials inside Command using KW templates</div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-cat">Command Feature</div>
+            <div class="tech-name">Social Posting (IG/FB)</div>
+            <div class="tech-desc">Instagram and Facebook ad/post creation built into Campaigns app</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rust); border-bottom: 2px solid var(--rust); padding-bottom: 5px; margin-bottom: 0.75rem;">Recommended Additions</div>
+          <div class="tech-card" style="margin-bottom: 0.6rem;">
+            <div class="tech-cat">Review Management</div>
+            <div class="tech-name">Birdeye (Claim)</div>
+            <div class="tech-desc">Claim the existing profile with 395 reviews. Respond, monitor, and request new reviews automatically.</div>
+          </div>
+          <div class="tech-card" style="margin-bottom: 0.6rem;">
+            <div class="tech-cat">Scheduling + Video</div>
+            <div class="tech-name">Buffer or Later</div>
+            <div class="tech-desc">Social scheduling across FB, IG, and Google Business. Pairs with Canva for a clean content workflow.</div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-cat">AI Assistant</div>
+            <div class="tech-name">KWIQ (or ChatGPT)</div>
+            <div class="tech-desc">KW's AI assistant for listing descriptions, email drafts, market reports. Already in Command.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="callout">
+        <strong>Key finding:</strong> The team likely has most of the tools they need already available inside KW Command — they're just not activated or being used consistently. The priority is setup and adoption before adding new subscriptions.
+      </div>
+    </div>
+    <div class="slide-footer"><span>Rainbow River Team — Digital Audit 2026</span><span>Slide 6 of 9</span></div>
+  </div>
+
+  <!-- ══ SECTION 5 ══ -->
+  <div class="slide">
+    <div class="slide-section">
+      <div class="section-num">05</div>
+      <div>
+        <div class="section-label">Section Five</div>
+        <div class="section-title">Opportunities & Recommendations</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 7: OPPORTUNITIES ══ -->
+  <div class="slide">
+    <div class="slide-body">
+      <div class="slide-title">Top 8 Automation & Streamlining Opportunities</div>
+      <div class="slide-subtitle">Prioritized by impact and ease of implementation</div>
+      <div class="opp-grid">
+
+        <div class="opp-card priority">
+          <div class="opp-tag">Priority — Quick Win</div>
+          <div class="opp-name">Claim & Activate Birdeye Profile</div>
+          <div class="opp-desc">395 reviews sit on an unclaimed profile. Claim it, respond to existing reviews, and set up automated post-close review requests.</div>
+          <div class="opp-tools"><span class="opp-tool-tag">Birdeye</span><span class="opp-tool-tag">No cost to claim</span></div>
+        </div>
+
+        <div class="opp-card priority">
+          <div class="opp-tag">Priority — Quick Win</div>
+          <div class="opp-name">Activate Command SmartPlans</div>
+          <div class="opp-desc">Set up the 3 most critical nurture plans in KW Command: Long-term database, Mid-term (30–60 day leads), and Active Buyer. These are pre-built and ready.</div>
+          <div class="opp-tools"><span class="opp-tool-tag">KW Command</span><span class="opp-tool-tag">Included</span></div>
+        </div>
+
+        <div class="opp-card high">
+          <div class="opp-tag">High Impact</div>
+          <div class="opp-name">Speed-to-Lead Automation</div>
+          <div class="opp-desc">Set up an instant text + email auto-response triggered when any lead registers on the Brivity website. Studies show 5-min response vs. 30-min increases conversion by 21x.</div>
+          <div class="opp-tools"><span class="opp-tool-tag">Brivity</span><span class="opp-tool-tag">KW Command Campaigns</span></div>
+        </div>
+
+        <div class="opp-card high">
+          <div class="opp-tag">High Impact</div>
+          <div class="opp-name">Monthly Market Report Drip</div>
+          <div class="opp-desc">Automated monthly email to full database with local market stats (new listings, pending, sold, price trends). Keeps past clients engaged and drives referrals.</div>
+          <div class="opp-tools"><span class="opp-tool-tag">KW Command</span><span class="opp-tool-tag">Brivity market reports</span></div>
+        </div>
+
+        <div class="opp-card high">
+          <div class="opp-tag">High Impact</div>
+          <div class="opp-name">Content Calendar — Local Lifestyle Focus</div>
+          <div class="opp-desc">Build a 30-day repeating content calendar: 3x/week — mix of new listings, Rainbow River lifestyle, farm property spotlights, client wins, and local tips.</div>
+          <div class="opp-tools"><span class="opp-tool-tag">Canva (Command)</span><span class="opp-tool-tag">Buffer or Later</span><span class="opp-tool-tag">Meta Business Suite</span></div>
+        </div>
+
+        <div class="opp-card medium">
+          <div class="opp-tag">Medium-term</div>
+          <div class="opp-name">Listing Launch Workflow SOP</div>
+          <div class="opp-desc">A standardized checklist for every new listing: photos → Canva graphics → MLS input → email blast → social posts → print flyer. Reduces manual effort and ensures consistency.</div>
+          <div class="opp-tools"><span class="opp-tool-tag">KW Command Designs</span><span class="opp-tool-tag">Canva</span></div>
+        </div>
+
+        <div class="opp-card medium">
+          <div class="opp-tag">Medium-term</div>
+          <div class="opp-name">Hyper-Local SEO Content</div>
+          <div class="opp-desc">Add 4–6 neighborhood guide pages to the website (Rainbow River living, Dunnellon area guide, farm property buyer's guide). Low competition, high local intent keywords.</div>
+          <div class="opp-tools"><span class="opp-tool-tag">Brivity pages</span><span class="opp-tool-tag">KWIQ AI</span><span class="opp-tool-tag">Google Business Profile</span></div>
+        </div>
+
+        <div class="opp-card medium">
+          <div class="opp-tag">Medium-term</div>
+          <div class="opp-name">Video / Reel Strategy</div>
+          <div class="opp-desc">Monthly listing walkthrough reels + quarterly "Life on the Rainbow River" lifestyle videos. Repurpose for Facebook, Instagram Reels, and YouTube Shorts. Zero competition locally.</div>
+          <div class="opp-tools"><span class="opp-tool-tag">Instagram Reels</span><span class="opp-tool-tag">YouTube Shorts</span><span class="opp-tool-tag">CapCut</span></div>
+        </div>
+
+      </div>
+    </div>
+    <div class="slide-footer"><span>Rainbow River Team — Digital Audit 2026</span><span>Slide 7 of 9</span></div>
+  </div>
+
+  <!-- ══ SLIDE 8: ROADMAP ══ -->
+  <div class="slide">
+    <div class="slide-body">
+      <div class="slide-title">90-Day Implementation Roadmap</div>
+      <div class="slide-subtitle">Phased action plan — start with what you already have</div>
+
+      <div class="roadmap">
+        <div class="roadmap-col">
+          <div class="roadmap-header">Days 1–30 · Foundation</div>
+          <div class="roadmap-item">
+            Claim Birdeye profile + respond to top 10 reviews
+            <span>Owner: Team Lead · Time: 2 hrs</span>
+          </div>
+          <div class="roadmap-item">
+            Audit KW Command — active contacts, tags, existing SmartPlans
+            <span>Owner: Admin · Time: 3 hrs</span>
+          </div>
+          <div class="roadmap-item">
+            Activate 3 SmartPlans: Long-Term, Mid-Term, Active Buyer
+            <span>Owner: Admin · Time: 2 hrs setup</span>
+          </div>
+          <div class="roadmap-item">
+            Set up speed-to-lead auto-response (text + email)
+            <span>Owner: Admin · Time: 1 hr</span>
+          </div>
+          <div class="roadmap-item">
+            Clean up / delete X profile or post 1x/week
+            <span>Owner: Marketing · Time: 30 min</span>
+          </div>
+          <div class="roadmap-item">
+            Audit Google Business Profile + update photos/hours
+            <span>Owner: Team Lead · Time: 1 hr</span>
+          </div>
+        </div>
+        <div class="roadmap-col">
+          <div class="roadmap-header">Days 31–60 · Content & Nurture</div>
+          <div class="roadmap-item">
+            Build 30-day social content calendar
+            <span>Owner: Marketing · Time: 4 hrs + 2 hrs/wk ongoing</span>
+          </div>
+          <div class="roadmap-item">
+            Design listing launch SOP checklist (Notion or Google Doc)
+            <span>Owner: Admin · Time: 3 hrs</span>
+          </div>
+          <div class="roadmap-item">
+            Launch automated monthly market report email to database
+            <span>Owner: Admin · Time: 2 hrs setup</span>
+          </div>
+          <div class="roadmap-item">
+            Set up automated review request (post-close SMS + email)
+            <span>Owner: Admin · Time: 1 hr</span>
+          </div>
+          <div class="roadmap-item">
+            Shoot 1 Rainbow River lifestyle reel (no budget required)
+            <span>Owner: Agent/Marketing · Time: Half day</span>
+          </div>
+        </div>
+        <div class="roadmap-col">
+          <div class="roadmap-header">Days 61–90 · Growth & SEO</div>
+          <div class="roadmap-item">
+            Publish 2 neighborhood guide pages on website
+            <span>Owner: Marketing + Admin · Time: 4 hrs</span>
+          </div>
+          <div class="roadmap-item">
+            Activate Command Canva integration for listing marketing
+            <span>Owner: Admin · Time: 1 hr</span>
+          </div>
+          <div class="roadmap-item">
+            Launch Instagram Reels with listing + lifestyle content
+            <span>Owner: Marketing · Time: 2 hrs/wk</span>
+          </div>
+          <div class="roadmap-item">
+            Set up referral ask sequence in SmartPlans (past clients)
+            <span>Owner: Admin · Time: 2 hrs</span>
+          </div>
+          <div class="roadmap-item">
+            Review 90-day metrics and adjust (leads, opens, social reach)
+            <span>Owner: Team Lead · Monthly recurring</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.25rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+        <div style="background: var(--rust-lt); border-radius: 8px; padding: 0.8rem 1rem; font-size: 12.5px;">
+          <div style="font-weight: 600; color: var(--rust); margin-bottom: 3px;">Days 1–30 goal</div>
+          Systems activated. No lead falls through the cracks.
+        </div>
+        <div style="background: var(--gold-lt); border-radius: 8px; padding: 0.8rem 1rem; font-size: 12.5px;">
+          <div style="font-weight: 600; color: var(--gold); margin-bottom: 3px;">Days 31–60 goal</div>
+          Database being nurtured. Content publishing weekly.
+        </div>
+        <div style="background: var(--teal-lt); border-radius: 8px; padding: 0.8rem 1rem; font-size: 12.5px;">
+          <div style="font-weight: 600; color: var(--teal); margin-bottom: 3px;">Days 61–90 goal</div>
+          New organic traffic. Reviews growing. SOPs in place.
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Rainbow River Team — Digital Audit 2026</span><span>Slide 8 of 9</span></div>
+  </div>
+
+  <!-- ══ SLIDE 9: CLOSING ══ -->
+  <div class="slide">
+    <div class="slide-closing">
+      <div>
+        <div class="closing-title">The opportunity is clear.</div>
+        <div class="closing-sub">A team with a 5-star reputation and 395 reviews deserves a digital presence that matches. The tools are already available inside KW Command. The market is underserved for local content. The path forward is about activation, consistency, and showing the world what the Rainbow River team already is in person.</div>
+      </div>
+      <div>
+        <div class="next-step"><strong>Next Step 1</strong>Discovery call to confirm which KW Command features are currently active</div>
+        <div class="next-step"><strong>Next Step 2</strong>Team workflow interview — understand current lead flow and transaction process</div>
+        <div class="next-step"><strong>Next Step 3</strong>Prioritize and scope a 90-day implementation sprint</div>
+      </div>
+    </div>
+    <div style="background: var(--navy-lt); padding: 0.75rem 3.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: rgba(255,255,255,0.4);">
+      <span>rainbowriverproperties.com · @RainbowRiverTeamKW</span>
+      <span>Prepared by Brie Edwards · Marketing & AI Consultant · March 2026</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
